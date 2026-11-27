@@ -82,7 +82,8 @@ export function reduceChat(s: ChatState, e: AgentEvent): ChatState {
       // fold whatever the previous query last reported into the base so it isn't lost.
       return { ...withoutSuggestion(s), costBaseUsd: s.costBaseUsd + s.lastQueryCostUsd, lastQueryCostUsd: 0, tasks: [] }
     case 'suggestion':
-      return { ...s, suggestion: e.text }
+      // Enter on an empty composer sends it as-is, so never offer one that would run a slash command.
+      return e.text.trimStart().startsWith('/') ? withoutSuggestion(s) : { ...s, suggestion: e.text }
     case 'init':
       return {
         ...s,

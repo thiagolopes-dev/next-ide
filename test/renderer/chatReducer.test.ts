@@ -22,6 +22,11 @@ describe('reduceChat', () => {
     expect(reduceChat(s, { kind: 'status', state: 'idle' }).suggestion).toBe('b')
   })
 
+  it('drops suggestions that would run a slash command', () => {
+    const s = reduceAll([{ kind: 'suggestion', text: 'a' }, { kind: 'suggestion', text: ' /clear' }])
+    expect(s.suggestion).toBeUndefined()
+  })
+
   it('tracks remote control on and off', () => {
     const on = reduceAll([{ kind: 'remote', remote: { status: 'connected', url: 'https://claude.ai/code/x' } }])
     expect(on.remote).toEqual({ status: 'connected', url: 'https://claude.ai/code/x' })
