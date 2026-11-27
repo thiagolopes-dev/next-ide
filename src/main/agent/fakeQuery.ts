@@ -128,6 +128,8 @@ export const fakeQuery: QueryFn = ({ prompt, options }) => {
         },
       })
       out.push(resultOf(turn, model, prompt))
+      // Like the SDK: no suggestion on the first turn, then one after each turn's result.
+      if (turn > 1) out.push({ type: 'prompt_suggestion', suggestion: 'continua de onde parou', uuid: `s_${turn}`, session_id: 'fake' })
     }
     out.end()
   })()

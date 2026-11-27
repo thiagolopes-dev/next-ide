@@ -286,6 +286,8 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
   }
   const submitRef = useRef(submit)
   submitRef.current = submit
+  // Ghost text like the CLI's: only over an empty, idle composer (attached images would ride along).
+  const suggestion = text === '' && images.length === 0 && !busy && !blocked && !dictating ? chat.suggestion : undefined
   const interrupt = () => void window.api.invoke('agent:interrupt', panelId).catch((err) => console.error('[next-ide] interrupt failed', err))
 
   return (
@@ -342,7 +344,13 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
         ref={textarea}
         data-composer={panelId}
         aria-label="Mensagem para o Claude"
-        placeholder={dictating ? 'Ouvindo… (clique 🎤 para parar)' : 'Pergunte ao Claude… (Enter envia, Shift+Enter quebra linha)'}
+        placeholder={
+          dictating
+            ? 'Ouvindo… (clique 🎤 para parar)'
+            : suggestion
+              ? `${suggestion}  (Tab edita, Enter envia)`
+              : 'Pergunte ao Claude… (Enter envia, Shift+Enter quebra linha)'
+        }
         readOnly={dictating}
         rows={1}
         className="w-full resize-none rounded bg-neutral-900 px-3 py-2 text-sm text-neutral-200 outline-none ring-1 ring-neutral-800 focus:ring-neutral-600"
@@ -442,10 +450,15 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
             text,
             busy,
             hasHistory: history.current.length > 0,
+            ...(suggestion ? { suggestion } : {}),
           })
           if (!action) return
           e.preventDefault()
-          if (action === 'send') submit()
+          if (action === 'accept-suggestion' || action === 'send-suggestion') {
+            setText(suggestion ?? '')
+            if (action === 'send-suggestion') submit()
+            else requestAnimationFrame(() => textarea.current?.setSelectionRange(suggestion?.length ?? 0, suggestion?.length ?? 0))
+          } else if (action === 'send') submit()
           else if (action === 'interrupt') interrupt()
           else setText(history.current.at(-1) ?? '')
         }}

@@ -26,6 +26,8 @@ export type QueryOptions = {
   resume?: string
   additionalDirectories?: string[]
   includePartialMessages: true
+  /** Predicted next prompt after each turn (`prompt_suggestion`), shown as the composer's ghost text. */
+  promptSuggestions?: boolean
   enableFileCheckpointing: true
   canUseTool: CanUseToolLike
   settingSources: Array<'user' | 'project' | 'local'>
@@ -209,6 +211,7 @@ export class AgentSession {
         permissionMode: this.mode,
         allowDangerouslySkipPermissions: true,
         includePartialMessages: true,
+        promptSuggestions: true,
         enableFileCheckpointing: true,
         settingSources: ['user', 'project', 'local'],
         abortController: abort,

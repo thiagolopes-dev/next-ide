@@ -67,6 +67,8 @@ export type AgentEvent =
   | { kind: 'model'; model: string }
   | { kind: 'effort'; effort: EffortLevel | null }
   | { kind: 'dirs'; dirs: string[] }
+  /** Predicted next user prompt (SDK `prompt_suggestion`), sent after a turn's result. */
+  | { kind: 'suggestion'; text: string }
   /** Remote Control changed; null = off. */
   | { kind: 'remote'; remote: RemoteControl | null }
   | { kind: 'task-started'; id: string; description: string; background: boolean; toolUseId?: string; taskType?: string; subagentType?: string; ambient?: boolean }

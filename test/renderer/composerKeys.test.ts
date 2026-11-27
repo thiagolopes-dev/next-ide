@@ -18,6 +18,18 @@ describe('composerKeyAction', () => {
     expect(composerKeyAction({ ...base, key: 'ArrowUp' })).toBeNull()
     expect(composerKeyAction({ ...base, key: 'ArrowUp', text: '', hasHistory: false })).toBeNull()
   })
+
+  it('Tab takes the suggestion and Enter sends it, only with an empty input', () => {
+    const empty = { ...base, text: '', suggestion: 'roda os testes' }
+    expect(composerKeyAction({ ...empty, key: 'Tab' })).toBe('accept-suggestion')
+    expect(composerKeyAction({ ...empty, key: 'Enter' })).toBe('send-suggestion')
+    expect(composerKeyAction({ ...empty, key: 'Enter', shiftKey: true })).toBeNull()
+    expect(composerKeyAction({ ...empty, key: 'Enter', isComposing: true })).toBeNull()
+    expect(composerKeyAction({ ...empty, key: 'Tab', shiftKey: true })).toBeNull()
+    expect(composerKeyAction({ ...empty, key: 'Tab', text: 'oi' })).toBeNull()
+    expect(composerKeyAction({ ...empty, key: 'Enter', text: 'oi' })).toBe('send')
+    expect(composerKeyAction({ ...base, key: 'Tab', text: '' })).toBeNull()
+  })
 })
 
 describe('isBackgroundKey', () => {

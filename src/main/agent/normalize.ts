@@ -69,6 +69,10 @@ export class StreamNormalizer {
         return this.result(message)
       case 'rate_limit_event':
         return this.rateLimit(message.rate_limit_info)
+      case 'prompt_suggestion': {
+        const text = str(message.suggestion)?.trim()
+        return text ? [{ kind: 'suggestion', text }] : []
+      }
       default:
         return []
     }

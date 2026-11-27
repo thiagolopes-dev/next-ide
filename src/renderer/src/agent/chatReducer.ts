@@ -43,6 +43,8 @@ export type ChatState = {
   dirs: string[]
   /** Remote Control (claude.ai/code) for this session; null/absent = off. */
   remote?: RemoteControl | null
+  /** Predicted next prompt, shown in an empty composer until the next prompt is sent. */
+  suggestion?: string
 }
 
 export const initialChat: ChatState = { items: [], state: 'idle', slashCommands: [], totalCostUsd: 0, lastQueryCostUsd: 0, costBaseUsd: 0, tasks: [], dirs: [] }
@@ -59,6 +61,12 @@ const replaceAt = (s: ChatState, index: number, item: ChatItem): ChatState => {
  */
 export const isMissingConversationError = (message: string): boolean => /no conversation found/i.test(message)
 
+const withoutSuggestion = (s: ChatState): ChatState => {
+  if (s.suggestion === undefined) return s
+  const { suggestion: _drop, ...rest } = s
+  return rest
+}
+
 /** Searches from the end: updates almost always target the newest items of a long chat. */
 const lastIndexWhere = (s: ChatState, match: (item: ChatItem) => boolean): number => {
   for (let i = s.items.length - 1; i >= 0; i--) if (match(s.items[i]!)) return i
@@ -68,11 +76,13 @@ const lastIndexWhere = (s: ChatState, match: (item: ChatItem) => boolean): numbe
 export function reduceChat(s: ChatState, e: AgentEvent): ChatState {
   switch (e.kind) {
     case 'status':
-      return { ...s, state: e.state, ...(e.state === 'exited' || e.state === 'error' ? { tasks: [] } : {}) }
+      return e.state === 'exited' || e.state === 'error' ? { ...withoutSuggestion(s), state: e.state, tasks: [] } : { ...s, state: e.state }
     case 'query-start':
       // A new query (resume, /clear, or a crash-restart) starts its running total from zero;
       // fold whatever the previous query last reported into the base so it isn't lost.
-      return { ...s, costBaseUsd: s.costBaseUsd + s.lastQueryCostUsd, lastQueryCostUsd: 0, tasks: [] }
+      return { ...withoutSuggestion(s), costBaseUsd: s.costBaseUsd + s.lastQueryCostUsd, lastQueryCostUsd: 0, tasks: [] }
+    case 'suggestion':
+      return { ...s, suggestion: e.text }
     case 'init':
       return {
         ...s,
@@ -93,7 +103,7 @@ export function reduceChat(s: ChatState, e: AgentEvent): ChatState {
     case 'remote':
       return { ...s, remote: e.remote }
     case 'user':
-      return push(s, { type: 'user', id: e.id, text: e.text, images: e.images })
+      return push(withoutSuggestion(s), { type: 'user', id: e.id, text: e.text, images: e.images })
     case 'text-delta': {
       const i = lastIndexWhere(s, (it) => it.type === 'text' && it.key === e.key)
       if (i < 0) {

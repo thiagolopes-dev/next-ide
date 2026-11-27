@@ -76,6 +76,12 @@ describe('StreamNormalizer (statusline data)', () => {
     expect(run([{ type: 'rate_limit_event', rate_limit_info: { status: 'allowed', rateLimitType: 'overage', utilization: 0.1 } }])).toEqual([])
     expect(run([{ type: 'rate_limit_event', rate_limit_info: { status: 'allowed', rateLimitType: 'five_hour' } }])).toEqual([])
   })
+
+  it('maps prompt_suggestion to a suggestion event and drops blank ones', () => {
+    expect(run([{ type: 'prompt_suggestion', suggestion: '  roda os testes  ', uuid: 'u', session_id: 's' }])).toEqual([{ kind: 'suggestion', text: 'roda os testes' }])
+    expect(run([{ type: 'prompt_suggestion', suggestion: '   ' }])).toEqual([])
+    expect(run([{ type: 'prompt_suggestion' }])).toEqual([])
+  })
 })
 
 describe('StreamNormalizer (context usage)', () => {
