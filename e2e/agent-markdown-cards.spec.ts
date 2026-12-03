@@ -57,3 +57,19 @@ test('diagrama inválido mostra o código e o erro', async () => {
   await expect(page.getByTestId('mermaid-error')).toContainText('Não deu para desenhar')
   await app.close()
 })
+
+test('%%{init}%% do diagrama não troca o CSS do tema', async () => {
+  const { app, page } = await openAgent()
+  const input = page.getByRole('textbox', { name: 'Mensagem para o Claude' })
+  const init = `%%{init: {"themeCSS": ".injected-marker { background: url(https://example.invalid/x.png) }", "theme": "forest"}}%%`
+  await input.fill(`x\n\n\`\`\`mermaid\n${init}\nflowchart TD\n  A --> B\n\`\`\``)
+  await input.press('Enter')
+  const svg = page.getByTestId('mermaid-diagram').locator('svg')
+  await expect(svg).toBeVisible({ timeout: 15_000 })
+  const style = await svg.locator('style').first().textContent()
+  expect(style).not.toContain('injected-marker')
+  expect(style).not.toContain('example.invalid')
+  // Base theme colours stay in place.
+  expect(style).toContain('#a8834a')
+  await app.close()
+})

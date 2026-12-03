@@ -13,6 +13,22 @@ function load(): Promise<Mermaid> {
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: 'strict',
+      // A diagram's own %%{init}%% or front-matter config cannot change these: no injected CSS
+      // (url()/@import) or fonts from model output. The renderer CSP blocks remote loads as well.
+      secure: [
+        'secure',
+        'securityLevel',
+        'startOnLoad',
+        'maxTextSize',
+        'suppressErrorRendering',
+        'maxEdges',
+        'theme',
+        'themeCSS',
+        'themeVariables',
+        'fontFamily',
+        'altFontFamily',
+        'darkMode',
+      ],
       theme: 'base',
       fontFamily: FONT,
       flowchart: {
