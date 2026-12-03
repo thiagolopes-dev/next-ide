@@ -124,3 +124,12 @@ body {
 .file-code .line-target {
   background: rgb(234 88 12 / 0.18);
 }
+
+/* Mermaid diagrams in chat (see MermaidBlock): the inline card fits the column; the expanded view can grow. */
+.mermaid-diagram svg {
+  height: auto;
+}
+.mermaid-expanded svg {
+  max-width: none !important;
+  width: min(92vw, 1400px);
+}

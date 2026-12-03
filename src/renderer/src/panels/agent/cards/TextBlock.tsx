@@ -1,39 +1,15 @@
-import { isValidElement, memo, useEffect, useState, type ReactNode } from 'react'
+import { isValidElement, memo, useMemo, type ReactNode } from 'react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { markdownImageMode, markdownUrlTransform } from '../../../agent/markdownImage'
-import { highlight } from '../../../files/highlighter'
-import { langForFence } from '../../../files/languages'
+import { isMermaidLang } from '../../../agent/mermaidSource'
+import { MarkdownSourceContext } from './markdown/BlockCard'
+import { CodeBlock } from './markdown/CodeBlock'
+import { MermaidBlock } from './markdown/MermaidBlock'
+import { TableBlock, tableParts } from './markdown/TableBlock'
 
-// Palette close to the Claude Code CLI: dim body text, bright bold, orange headings, lavender inline code.
-const ORANGE = 'text-[#d97757]'
-
-function CodeBlock({ lang, text }: { lang: string | undefined; text: string }) {
-  const [html, setHtml] = useState<string | null>(null)
-  useEffect(() => {
-    const target = lang ? langForFence(lang) : 'text'
-    if (target === 'text') {
-      setHtml(null)
-      return
-    }
-    let alive = true
-    highlight(text, target)
-      .then((h) => alive && setHtml(h))
-      .catch(() => alive && setHtml(null))
-    return () => {
-      alive = false
-    }
-  }, [lang, text])
-  if (html) {
-    // shiki escapes the source text; the markup is its own <pre><code>.
-    return <div data-testid="code-block" className="chat-code my-2 overflow-x-auto rounded bg-neutral-900 p-3 text-xs" dangerouslySetInnerHTML={{ __html: html }} />
-  }
-  return (
-    <pre data-testid="code-block" className="my-2 overflow-x-auto rounded bg-neutral-900 p-3 text-xs text-neutral-300">
-      <code>{text}</code>
-    </pre>
-  )
-}
+// Close to Claude Desktop: warm light-grey body, white headings, cards for code, tables and diagrams.
+const HEADING = 'text-[#ecebe4]'
 
 const components: Components = {
   img: ({ src, alt }) => {
@@ -54,14 +30,15 @@ const components: Components = {
       {children}
     </a>
   ),
-  strong: ({ children }) => <strong className="font-semibold text-neutral-200">{children}</strong>,
+  strong: ({ children }) => <strong className="font-semibold text-[#ecebe4]">{children}</strong>,
   em: ({ children }) => <em className="text-neutral-300 italic">{children}</em>,
-  ul: ({ children }) => <ul className="my-2 list-disc pl-5 marker:text-neutral-500">{children}</ul>,
-  ol: ({ children }) => <ol className="my-2 list-decimal pl-5 marker:text-neutral-500">{children}</ol>,
-  h1: ({ children }) => <h1 className={`mt-3 mb-2 text-lg font-semibold ${ORANGE}`}>{children}</h1>,
-  h2: ({ children }) => <h2 className={`mt-3 mb-2 text-base font-semibold ${ORANGE}`}>{children}</h2>,
-  h3: ({ children }) => <h3 className={`mt-3 mb-1 font-semibold ${ORANGE}`}>{children}</h3>,
-  h4: ({ children }) => <h4 className="mt-2 mb-1 font-semibold text-neutral-200">{children}</h4>,
+  ul: ({ children }) => <ul className="my-2 list-disc space-y-1 pl-5 marker:text-neutral-500">{children}</ul>,
+  ol: ({ children }) => <ol className="my-2 list-decimal space-y-1 pl-5 marker:text-neutral-500">{children}</ol>,
+  li: ({ children }) => <li className="pl-1 leading-relaxed">{children}</li>,
+  h1: ({ children }) => <h1 className={`mt-5 mb-2 text-lg font-semibold ${HEADING}`}>{children}</h1>,
+  h2: ({ children }) => <h2 className={`mt-5 mb-2 text-[15px] font-semibold ${HEADING}`}>{children}</h2>,
+  h3: ({ children }) => <h3 className={`mt-4 mb-1.5 font-semibold ${HEADING}`}>{children}</h3>,
+  h4: ({ children }) => <h4 className={`mt-3 mb-1 font-semibold ${HEADING}`}>{children}</h4>,
   blockquote: ({ children }) => <blockquote className="my-2 border-l-2 border-[#d97757]/60 pl-3 text-neutral-400 italic">{children}</blockquote>,
   hr: () => <hr className="my-3 border-neutral-800" />,
   // Fenced blocks: the child is the <code> element with `language-xx`; highlight it with shiki.
@@ -69,29 +46,27 @@ const components: Components = {
     const code = isValidElement<{ className?: string; children?: ReactNode }>(children) ? children.props : undefined
     const lang = /language-([\w+#-]+)/.exec(code?.className ?? '')?.[1]
     const text = String(code?.children ?? '').replace(/\n$/, '')
-    return <CodeBlock lang={lang} text={text} />
+    return isMermaidLang(lang) ? <MermaidBlock text={text} /> : <CodeBlock lang={lang} text={text} />
   },
   code: ({ children, className }) =>
     className ? (
       <code className={className}>{children}</code>
     ) : (
-      <code className="rounded bg-neutral-800/70 px-1 py-0.5 text-[0.85em] text-[#b1b9f9]">{children}</code>
+      <code className="rounded border border-neutral-700/60 bg-neutral-800/60 px-1 py-px font-mono text-[0.85em] text-[#e0ddd3]">{children}</code>
     ),
-  table: ({ children }) => (
-    <div className="my-2 overflow-x-auto">
-      <table className="border-collapse text-xs">{children}</table>
-    </div>
-  ),
-  th: ({ children }) => <th className="border border-neutral-700 px-2 py-1 text-left text-neutral-200">{children}</th>,
-  td: ({ children }) => <td className="border border-neutral-800 px-2 py-1">{children}</td>,
+  table: ({ children, node }) => <TableBlock position={node?.position}>{children}</TableBlock>,
+  ...tableParts,
 }
 
 export const TextBlock = memo(function TextBlock({ text, streaming }: { text: string; streaming: boolean }) {
+  const ctx = useMemo(() => ({ source: text, streaming }), [text, streaming])
   return (
-    <div className="text-sm text-[#b8b8b8]" data-testid="assistant-text">
-      <Markdown remarkPlugins={[remarkGfm]} components={components} urlTransform={markdownUrlTransform}>
-        {text}
-      </Markdown>
+    <div className="text-sm leading-relaxed text-[#c2c0b6]" data-testid="assistant-text">
+      <MarkdownSourceContext.Provider value={ctx}>
+        <Markdown remarkPlugins={[remarkGfm]} components={components} urlTransform={markdownUrlTransform}>
+          {text}
+        </Markdown>
+      </MarkdownSourceContext.Provider>
       {streaming && <span className="inline-block h-3 w-1.5 animate-pulse bg-neutral-400 align-middle" />}
     </div>
   )
