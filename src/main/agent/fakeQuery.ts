@@ -79,6 +79,20 @@ export const fakeQuery: QueryFn = ({ prompt, options }) => {
           message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: toolId, content: result.behavior === 'allow' ? 'removido' : 'negado', is_error: result.behavior !== 'allow' }] },
         })
       }
+      if (text.includes('vários comandos')) {
+        // A run of tool calls, one of them failing: the chat folds it into one summary line.
+        const calls: Array<[string, Record<string, string>, string, boolean]> = [
+          ['Bash', { command: 'ls -la' }, 'README.md\nsrc', false],
+          ['Bash', { command: 'cat nao-existe.txt' }, 'cat: nao-existe.txt: No such file or directory', true],
+          ['Read', { file_path: '/tmp/exemplo.ts' }, 'const a = 1', false],
+          ['Bash', { command: 'git status' }, 'nothing to commit', false],
+        ]
+        calls.forEach(([name, input, content, isError], i) => {
+          const toolId = `fake_run_${turn}_${i}`
+          out.push({ type: 'assistant', parent_tool_use_id: null, message: { id: `${id}_run${i}`, content: [{ type: 'tool_use', id: toolId, name, input }] } })
+          out.push({ type: 'user', parent_tool_use_id: null, message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: toolId, content, is_error: isError }] } })
+        })
+      }
       if (text.includes('editar')) {
         const toolId = `fake_edit_${turn}`
         const input = { file_path: '/tmp/exemplo.ts', old_string: 'const a = 1', new_string: 'const a = 2' }

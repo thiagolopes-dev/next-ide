@@ -3,7 +3,7 @@ import type { ToolItem } from '../../../agent/chatReducer'
 import { ansiToSpans } from '../../../agent/ansi'
 import { classifyOutputLine, type OutputLineKind } from '../../../agent/outputStyle'
 import { highlightInline } from '../../../files/highlighter'
-import { ToolStatus } from './GenericToolCard'
+import { ToolRow } from './GenericToolCard'
 
 const LINE_CLASS: Record<Exclude<OutputLineKind, undefined>, string> = {
   error: 'text-red-300',
@@ -35,36 +35,27 @@ export function BashCard({ item }: { item: ToolItem }) {
   // Commands that print no ANSI (piped output, most build tools) still get terminal-like colors.
   const plain = spans.every((s) => !s.color)
   return (
-    <details open className="rounded border border-neutral-800 text-xs" data-testid="bash-card">
-      <summary className="flex cursor-pointer items-center gap-2 px-2 py-1">
-        <span className="font-medium text-neutral-300">Bash</span>
-        <ShellCommand command={command} />
-        <span className="ml-auto">
-          <ToolStatus item={item} />
-        </span>
-      </summary>
+    <ToolRow item={item} testId="bash-card" target={<ShellCommand command={command} />}>
       {item.output !== undefined && (
-        <pre className={`max-h-72 overflow-auto border-t border-neutral-800 bg-black/40 p-2 font-mono whitespace-pre-wrap ${item.isError ? 'text-red-300' : 'text-neutral-400'}`}>
-          {!output ? (
-            '(sem saída)'
-          ) : plain && !item.isError ? (
-            output.split('\n').map((line, i) => {
-              const kind = classifyOutputLine(line)
-              return (
-                <div key={i} className={kind ? LINE_CLASS[kind] : undefined}>
-                  {line || ' '}
-                </div>
-              )
-            })
-          ) : (
-            spans.map((s, i) => (
-              <span key={i} style={{ color: s.color, fontWeight: s.bold ? 600 : undefined, opacity: s.dim ? 0.6 : undefined }}>
-                {s.text}
-              </span>
-            ))
-          )}
+        <pre className={`max-h-72 overflow-auto p-2.5 font-mono whitespace-pre-wrap ${item.isError ? 'text-red-300' : 'text-neutral-400'}`}>
+          {!output
+            ? '(sem saída)'
+            : plain && !item.isError
+              ? output.split('\n').map((line, i) => {
+                  const kind = classifyOutputLine(line)
+                  return (
+                    <div key={i} className={kind ? LINE_CLASS[kind] : undefined}>
+                      {line || ' '}
+                    </div>
+                  )
+                })
+              : spans.map((s, i) => (
+                  <span key={i} style={{ color: s.color, fontWeight: s.bold ? 600 : undefined, opacity: s.dim ? 0.6 : undefined }}>
+                    {s.text}
+                  </span>
+                ))}
         </pre>
       )}
-    </details>
+    </ToolRow>
   )
 }

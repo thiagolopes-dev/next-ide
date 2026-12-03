@@ -1,7 +1,7 @@
 import type { ChatItem, ToolItem } from '../../../agent/chatReducer'
 import { isTaskTool, parentOf } from '../../../agent/chatTree'
-import { ChatItemView, itemKey } from './ChatItemView'
 import { ToolStatus } from './GenericToolCard'
+import { ChatRows } from './ToolGroup'
 
 export function TaskCard({ item, descendants, panelId }: { item: ToolItem; descendants?: ChatItem[] | undefined; panelId: string }) {
   const children = (descendants ?? []).filter((c) => parentOf(c) === item.id)
@@ -17,15 +17,8 @@ export function TaskCard({ item, descendants, panelId }: { item: ToolItem; desce
         </span>
       </summary>
       <div className="space-y-2 border-t border-violet-900/40 p-2">
-        {children.map((child) => (
-          <ChatItemView
-            key={itemKey(child)}
-            item={child}
-            // Nested tasks filter their own children out of the same subtree.
-            descendants={child.type === 'tool' && isTaskTool(child.name) ? descendants : undefined}
-            panelId={panelId}
-          />
-        ))}
+        {/* Nested tasks filter their own children out of the same subtree. */}
+        <ChatRows items={children} descendantsOf={(tool) => (isTaskTool(tool.name) ? descendants : undefined)} panelId={panelId} />
       </div>
     </details>
   )

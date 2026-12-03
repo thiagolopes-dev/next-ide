@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { ChatItem } from '../../agent/chatReducer'
 import { descendantsByTask, isChildItem } from '../../agent/chatTree'
-import { ChatItemView, itemKey } from './cards/ChatItemView'
+import { ChatRows } from './cards/ToolGroup'
 
 export function ChatView({ items, panelId, running }: { items: ChatItem[]; panelId: string; running: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -28,9 +28,7 @@ export function ChatView({ items, panelId, running }: { items: ChatItem[]; panel
       {/* Reading column like Claude Desktop: long lines and wide tables are hard to follow in a wide panel. */}
       <div className="mx-auto max-w-3xl space-y-3">
         {topLevel.length === 0 && <div className="pt-10 text-center text-sm text-neutral-600">Pergunte algo ao Claude sobre este projeto.</div>}
-        {topLevel.map((item) => (
-          <ChatItemView key={itemKey(item)} item={item} descendants={item.type === 'tool' ? descendants.get(item.id) : undefined} panelId={panelId} />
-        ))}
+        <ChatRows items={topLevel} descendantsOf={(tool) => descendants.get(tool.id)} panelId={panelId} />
         {running && (
           <div data-testid="thinking-indicator" role="status" aria-label="Claude está pensando" className="flex items-center gap-2 text-xs text-[#d97757]">
             <span>Pensando</span>

@@ -14,7 +14,9 @@ test('mostra diff de edição e subagente agrupado', async () => {
   await diff.getByTestId('file-link').click()
   await expect(page.getByTestId('panel-tab').filter({ hasText: 'exemplo.ts' })).toBeVisible()
   await expect(page.getByTestId('file-notice')).toContainText('fora das pastas')
-  await expect(diff).toHaveAttribute('open', '')
+  // Tool rows start closed (Claude Desktop style) and the file link does not toggle them.
+  await expect(diff).not.toHaveAttribute('open')
+  await expect(diff.getByTestId('diff-stats')).toHaveText('+1 −1')
 
   // Opening the file panel switched the active tab in the agent's group; switch back before continuing.
   await page.getByTestId('panel-tab').filter({ hasText: `${name} · claude` }).click()
