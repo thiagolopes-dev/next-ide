@@ -11,6 +11,7 @@ import { useAgents } from '../../stores/agentStore'
 import { useDictation } from '../../stores/dictationStore'
 import { useFiles } from '../../stores/filesStore'
 import { AttachIcon, HistoryIcon, MicIcon, StopIcon } from './icons'
+import { ImageViewer } from './ImageViewer'
 import { MentionMenu } from './MentionMenu'
 import { ModeIndicator } from './ModeIndicator'
 import { RemoteControlButton } from './RemoteControlButton'
@@ -52,6 +53,8 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
   const notice = useAgents((s) => s.notices[panelId] ?? null)
   const setNotice = (value: { text: string; command: string } | null) => useAgents.getState().setNotice(panelId, value)
   const [images, setImages] = useState<ImageAttachment[]>([])
+  /** Index of the attachment shown full-window, or null when the viewer is closed. */
+  const [viewing, setViewing] = useState<number | null>(null)
   const [reading, setReading] = useState(0)
   const fileInput = useRef<HTMLInputElement>(null)
   const dictating = useDictation((s) => s.active === panelId)
@@ -283,6 +286,7 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
     if (value) history.current.push(value)
     setText('')
     setImages([])
+    setViewing(null)
   }
   const submitRef = useRef(submit)
   submitRef.current = submit
@@ -328,7 +332,14 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
         <div className="mb-1 flex flex-wrap gap-2">
           {images.map((img, i) => (
             <div key={`${img.name}-${i}`} className="relative">
-              <img alt={img.name} src={`data:${img.mediaType};base64,${img.data}`} className="h-14 w-14 rounded border border-neutral-700 object-cover" />
+              <button
+                aria-label={`Ampliar imagem ${img.name}`}
+                title="Clique para ampliar"
+                className="block cursor-zoom-in rounded transition hover:ring-2 hover:ring-neutral-500"
+                onClick={() => setViewing(i)}
+              >
+                <img alt={img.name} src={`data:${img.mediaType};base64,${img.data}`} className="h-14 w-14 rounded border border-neutral-700 object-cover" />
+              </button>
               <button
                 aria-label={`Remover imagem ${img.name}`}
                 className="absolute -top-1 -right-1 rounded-full bg-neutral-800 px-1 text-[10px] text-neutral-200"
@@ -340,6 +351,7 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
           ))}
         </div>
       )}
+      {viewing !== null && images[viewing] && <ImageViewer images={images} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />}
       <textarea
         ref={textarea}
         data-composer={panelId}

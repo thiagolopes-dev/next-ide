@@ -64,3 +64,33 @@ test('anexa pdf/csv como @caminho e aceita arquivos soltos em qualquer parte do 
   await expect(page.getByRole('img', { name: 'solto.png' })).toBeVisible()
   await app.close()
 })
+
+test('clique na miniatura abre a imagem em tela cheia; setas navegam, Esc fecha', async () => {
+  const { app, page } = await openAgent()
+  const fileInput = page.getByTestId('image-input')
+  await fileInput.setInputFiles([
+    { name: 'a.png', mimeType: 'image/png', buffer: PNG },
+    { name: 'b.png', mimeType: 'image/png', buffer: PNG },
+  ])
+  await page.getByRole('button', { name: 'Ampliar imagem a.png' }).click()
+  const viewer = page.getByTestId('image-viewer')
+  await expect(viewer).toBeVisible()
+  await expect(page.getByRole('img', { name: 'a.png (ampliada)' })).toBeVisible()
+  await expect(viewer).toContainText('1/2')
+
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('img', { name: 'b.png (ampliada)' })).toBeVisible()
+  await expect(viewer).toContainText('2/2')
+
+  // Escape closes only the viewer: the attachments stay in the composer.
+  await page.keyboard.press('Escape')
+  await expect(viewer).toHaveCount(0)
+  await expect(page.getByRole('img', { name: 'b.png', exact: true })).toBeVisible()
+
+  // Clicking the dark backdrop closes it too.
+  await page.getByRole('button', { name: 'Ampliar imagem b.png' }).click()
+  await expect(viewer).toBeVisible()
+  await viewer.click({ position: { x: 5, y: 5 } })
+  await expect(viewer).toHaveCount(0)
+  await app.close()
+})
