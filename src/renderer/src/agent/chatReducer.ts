@@ -1,4 +1,4 @@
-import type { AgentEvent, ErrorAction, PermissionDecision, RemoteControl, StatsEvent, TaskInfo } from '@shared/agent'
+import type { AgentEvent, ErrorAction, ImageAttachment, PermissionDecision, RemoteControl, StatsEvent, TaskInfo } from '@shared/agent'
 import type { EffortLevel, PermissionMode, SessionState } from '@shared/models'
 
 export type TextItem = { type: 'text'; key: string; text: string; final: boolean; parentToolUseId?: string }
@@ -13,7 +13,7 @@ export type PermissionItem = {
   decision?: PermissionDecision | 'cancelled'
 }
 export type ChatItem =
-  | { type: 'user'; id: string; text: string; images: number }
+  | { type: 'user'; id: string; text: string; images: ImageAttachment[] }
   | TextItem
   | { type: 'thinking'; key: string; text: string }
   | ToolItem

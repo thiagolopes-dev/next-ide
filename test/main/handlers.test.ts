@@ -273,7 +273,7 @@ describe('buildHandlers', () => {
     expect(fork).toHaveBeenCalledWith('/proj', 'fake-old', 'h2', undefined)
     expect(r).toEqual({
       ok: true,
-      value: { sessionId: 'fake-fork', history: [{ kind: 'user', id: 'h1', text: 'pergunta antiga', images: 0 }, { kind: 'text', key: 'hm1:final:1', text: 'resposta antiga' }] },
+      value: { sessionId: 'fake-fork', history: [{ kind: 'user', id: 'h1', text: 'pergunta antiga', images: [] }, { kind: 'text', key: 'hm1:final:1', text: 'resposta antiga' }] },
     })
   })
 

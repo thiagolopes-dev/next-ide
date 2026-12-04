@@ -10,7 +10,7 @@ describe('descendantsByTask', () => {
     const a = text('a', 'T1')
     const t2 = tool('t2', 'T1')
     const b = text('b', 't2')
-    const items: ChatItem[] = [{ type: 'user', id: 'u', text: 'oi', images: 0 }, tool('T1'), a, t2, text('c'), b, tool('T3')]
+    const items: ChatItem[] = [{ type: 'user', id: 'u', text: 'oi', images: [] }, tool('T1'), a, t2, text('c'), b, tool('T3')]
     const map = descendantsByTask(items)
     expect(map.get('T1')).toEqual([a, t2, b])
     expect(map.get('T1')![0]).toBe(a)

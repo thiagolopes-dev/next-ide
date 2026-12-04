@@ -1,4 +1,4 @@
-import type { AgentEvent, ContextUsage, RateWindow, SessionUsage, Usage } from '@shared/agent'
+import type { AgentEvent, ContextUsage, ImageAttachment, ImageMediaType, RateWindow, SessionUsage, Usage } from '@shared/agent'
 import type { PermissionMode } from '@shared/models'
 
 type Rec = Record<string, unknown>
@@ -302,15 +302,27 @@ const isMetaText = (text: string): boolean => {
   return META_WRAPPERS.some((tag) => t.startsWith(tag))
 }
 
-function userText(message: unknown): { text: string; images: number } | null {
+const IMAGE_TYPES: readonly string[] = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'] satisfies ImageMediaType[]
+
+/** A transcript image block back as an attachment the chat can show; null when it has no inline base64 data. */
+function imageBlock(block: Rec, n: number): ImageAttachment | null {
+  const source = isRec(block.source) ? block.source : null
+  const data = source && source.type === 'base64' ? str(source.data) : undefined
+  const mediaType = source ? str(source.media_type) : undefined
+  if (!data || !mediaType || !IMAGE_TYPES.includes(mediaType)) return null
+  return { name: `imagem ${n}`, mediaType: mediaType as ImageMediaType, data }
+}
+
+function userText(message: unknown): { text: string; images: ImageAttachment[] } | null {
   if (!isRec(message)) return null
   const content = message.content
-  if (typeof content === 'string') return isMetaText(content) ? null : { text: content, images: 0 }
+  if (typeof content === 'string') return isMetaText(content) ? null : { text: content, images: [] }
   if (!Array.isArray(content)) return null
   const texts = content.filter((b): b is Rec => isRec(b) && b.type === 'text').map((b) => str(b.text) ?? '')
-  const images = content.filter((b) => isRec(b) && b.type === 'image').length
+  const blocks = content.filter((b): b is Rec => isRec(b) && b.type === 'image')
+  const images = blocks.map((b, i) => imageBlock(b, i + 1)).filter((img): img is ImageAttachment => img !== null)
   const text = texts.join('\n')
-  if ((!text && images === 0) || isMetaText(text)) return null
+  if ((!text && blocks.length === 0) || isMetaText(text)) return null
   return { text, images }
 }
 

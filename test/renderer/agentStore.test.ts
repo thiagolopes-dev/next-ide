@@ -25,7 +25,7 @@ describe('agentStore', () => {
   it('applies events per panel and mirrors status into the sessions store', () => {
     useSessions.getState().add({ panelId: 'p1', type: 'agent', projectPath: '/p', title: 'p · claude', state: 'idle' })
     handleAgentEvent('p1', { kind: 'status', state: 'running' })
-    handleAgentEvent('p1', { kind: 'user', id: 'u', text: 'oi', images: 0 })
+    handleAgentEvent('p1', { kind: 'user', id: 'u', text: 'oi', images: [] })
     expect(selectChat('p1')(useAgents.getState()).state).toBe('running')
     expect(selectChat('p1')(useAgents.getState()).items).toHaveLength(1)
     expect(useSessions.getState().byId.p1!.state).toBe('running')
@@ -34,7 +34,7 @@ describe('agentStore', () => {
 
   it('drops late events for panels that are no longer in the dock', () => {
     handleAgentEvent('gone', { kind: 'status', state: 'exited' })
-    handleAgentEvent('gone', { kind: 'user', id: 'u', text: 'tarde', images: 0 })
+    handleAgentEvent('gone', { kind: 'user', id: 'u', text: 'tarde', images: [] })
     expect(useAgents.getState().chats.gone).toBeUndefined()
   })
 
@@ -43,13 +43,13 @@ describe('agentStore', () => {
     const updateParameters = fakeDockApi('p1')
     handleAgentEvent('p1', { kind: 'init', sessionId: 's1', model: 'opus', cwd: '/p', permissionMode: 'default', slashCommands: [] })
     expect(updateParameters).not.toHaveBeenCalled()
-    handleAgentEvent('p1', { kind: 'user', id: 'u1', text: 'oi', images: 0 })
+    handleAgentEvent('p1', { kind: 'user', id: 'u1', text: 'oi', images: [] })
     expect(updateParameters).toHaveBeenCalledWith(expect.objectContaining({ sessionId: 's1' }))
   })
 
   it('persists the session id from init immediately when the panel already has a user message', () => {
     useSessions.getState().add({ panelId: 'p1', type: 'agent', projectPath: '/p', title: 'p · claude', state: 'idle' })
-    useAgents.getState().apply('p1', { kind: 'user', id: 'u0', text: 'oi', images: 0 })
+    useAgents.getState().apply('p1', { kind: 'user', id: 'u0', text: 'oi', images: [] })
     const updateParameters = fakeDockApi('p1')
     handleAgentEvent('p1', { kind: 'init', sessionId: 's2', model: 'opus', cwd: '/p', permissionMode: 'default', slashCommands: [] })
     expect(updateParameters).toHaveBeenCalledWith(expect.objectContaining({ sessionId: 's2' }))
@@ -62,7 +62,7 @@ describe('agentStore', () => {
     useAgents.getState().remove('p1')
     const updateParameters = fakeDockApi('p1')
     useSessions.getState().add({ panelId: 'p1', type: 'agent', projectPath: '/p', title: 'p · claude', state: 'idle' })
-    handleAgentEvent('p1', { kind: 'user', id: 'u1', text: 'oi', images: 0 })
+    handleAgentEvent('p1', { kind: 'user', id: 'u1', text: 'oi', images: [] })
     expect(updateParameters).not.toHaveBeenCalled()
   })
 
@@ -79,7 +79,7 @@ describe('agentStore', () => {
 
     // The first local `user` event of the new (resumed) session must not resurrect sessionA's
     // stale pending entry and overwrite sessionB.
-    handleAgentEvent('p1', { kind: 'user', id: 'u1', text: 'oi', images: 0 })
+    handleAgentEvent('p1', { kind: 'user', id: 'u1', text: 'oi', images: [] })
     expect(updateParameters).not.toHaveBeenCalled()
 
     // sessionB's own init (now that the panel has a user item) persists sessionB, not sessionA.
@@ -89,7 +89,7 @@ describe('agentStore', () => {
   })
 
   it('loads history, clears and removes', () => {
-    useAgents.getState().load('p1', [{ kind: 'user', id: 'u', text: 'antiga', images: 0 }])
+    useAgents.getState().load('p1', [{ kind: 'user', id: 'u', text: 'antiga', images: [] }])
     expect(useAgents.getState().chats.p1!.items).toHaveLength(1)
     useAgents.getState().clear('p1')
     expect(useAgents.getState().chats.p1!.items).toEqual([])

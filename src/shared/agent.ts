@@ -55,7 +55,7 @@ export type AgentEvent =
   | { kind: 'query-start' }
   | { kind: 'init'; sessionId: string; model: string; cwd: string; permissionMode: PermissionMode; slashCommands: string[]; version?: string }
   | { kind: 'rate-limit'; window: 'five_hour' | 'seven_day'; usedPct: number; resetsAt?: number }
-  | { kind: 'user'; id: string; text: string; images: number }
+  | { kind: 'user'; id: string; text: string; images: ImageAttachment[] }
   | { kind: 'text-delta'; key: string; text: string; parentToolUseId?: string }
   | { kind: 'text'; key: string; text: string; parentToolUseId?: string }
   | { kind: 'thinking'; key: string; text: string }

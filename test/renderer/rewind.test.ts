@@ -4,10 +4,10 @@ import type { ChatItem } from '@renderer/agent/chatReducer'
 import type { AgentEvent, Outcome, RewindFiles } from '@shared/agent'
 
 const items: ChatItem[] = [
-  { type: 'user', id: 'u1', text: 'primeira', images: 0 },
+  { type: 'user', id: 'u1', text: 'primeira', images: [] },
   { type: 'text', key: 'k', text: 'resp', final: true },
-  { type: 'user', id: '', text: 'sem id', images: 0 },
-  { type: 'user', id: 'u2', text: 'segunda', images: 0 },
+  { type: 'user', id: '', text: 'sem id', images: [] },
+  { type: 'user', id: 'u2', text: 'segunda', images: [] },
 ]
 
 const ok = <T,>(value: T) => ({ ok: true as const, value })

@@ -15,7 +15,7 @@ const keyOf = (item: ChatItem): string => ('id' in item ? item.id : 'key' in ite
 describe('groupChatRows', () => {
   it('joins consecutive tools and the thinking between them into one run', () => {
     const items: ChatItem[] = [
-      { type: 'user', id: 'u', text: 'oi', images: 0 },
+      { type: 'user', id: 'u', text: 'oi', images: [] },
       tool('a', 'Bash', { command: 'ls' }, 'x'),
       { type: 'thinking', key: 'th', text: 'hmm' },
       tool('b', 'Read', { file_path: '/a/b.ts' }, 'y'),

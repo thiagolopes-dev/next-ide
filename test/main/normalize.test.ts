@@ -231,15 +231,16 @@ describe('historyToEvents', () => {
       { type: 'assistant', uuid: 'a1', parent_tool_use_id: null, message: { id: 'm1', content: [{ type: 'tool_use', id: 't1', name: 'Read', input: {} }] } },
       { type: 'user', uuid: 'u2', parent_tool_use_id: null, message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok' }] } },
       { type: 'assistant', uuid: 'a2', parent_tool_use_id: null, message: { id: 'm2', content: [{ type: 'text', text: 'pronto' }] } },
-      { type: 'user', uuid: 'u3', parent_tool_use_id: null, message: { role: 'user', content: [{ type: 'text', text: 'veja' }, { type: 'image', source: {} }] } },
+      { type: 'user', uuid: 'u3', parent_tool_use_id: null, message: { role: 'user', content: [{ type: 'text', text: 'veja' }, { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'AAA' } }, { type: 'image', source: {} }] } },
       { type: 'user', uuid: 'u4', parent_tool_use_id: null, message: { role: 'user', content: '<div class="x">colado</div> isso quebra?' } },
       { type: 'user', uuid: 'u5', parent_tool_use_id: null, message: { role: 'user', content: [{ type: 'text', text: '<local-command-stdout>ok</local-command-stdout>' }] } },
       { type: 'user', uuid: 'u6', parent_tool_use_id: null, message: { role: 'user', content: '<system-reminder>x</system-reminder>' } },
     ])
     expect(out.map((e) => e.kind)).toEqual(['user', 'tool-start', 'tool-result', 'text', 'user', 'user'])
-    expect(out[0]).toEqual({ kind: 'user', id: 'u1', text: 'leia o arquivo', images: 0 })
-    expect(out[4]).toEqual({ kind: 'user', id: 'u3', text: 'veja', images: 1 })
-    expect(out[5]).toEqual({ kind: 'user', id: 'u4', text: '<div class="x">colado</div> isso quebra?', images: 0 })
+    expect(out[0]).toEqual({ kind: 'user', id: 'u1', text: 'leia o arquivo', images: [] })
+    // Inline base64 images come back viewable; one with no data is dropped.
+    expect(out[4]).toEqual({ kind: 'user', id: 'u3', text: 'veja', images: [{ name: 'imagem 1', mediaType: 'image/png', data: 'AAA' }] })
+    expect(out[5]).toEqual({ kind: 'user', id: 'u4', text: '<div class="x">colado</div> isso quebra?', images: [] })
   })
 })
 

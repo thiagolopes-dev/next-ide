@@ -16,7 +16,7 @@ describe('reduceChat', () => {
   it('keeps the latest prompt suggestion until the next prompt or query', () => {
     const s = reduceAll([{ kind: 'suggestion', text: 'a' }, { kind: 'suggestion', text: 'b' }])
     expect(s.suggestion).toBe('b')
-    expect(reduceChat(s, { kind: 'user', id: 'u1', text: 'oi', images: 0 }).suggestion).toBeUndefined()
+    expect(reduceChat(s, { kind: 'user', id: 'u1', text: 'oi', images: [] }).suggestion).toBeUndefined()
     expect(reduceChat(s, { kind: 'query-start' }).suggestion).toBeUndefined()
     expect(reduceChat(s, { kind: 'status', state: 'exited' }).suggestion).toBeUndefined()
     expect(reduceChat(s, { kind: 'status', state: 'idle' }).suggestion).toBe('b')
@@ -76,7 +76,7 @@ describe('reduceChat', () => {
       durationMs: 10,
     })
     const s = reduceAll([
-      { kind: 'user', id: 'u1', text: 'oi', images: 1 },
+      { kind: 'user', id: 'u1', text: 'oi', images: [{ name: 'a.png', mediaType: 'image/png', data: 'AAA' }] },
       { kind: 'thinking', key: 'th', text: 'hmm' },
       { kind: 'thinking', key: 'th', text: 'hmm' },
       stats(0.5),

@@ -19,8 +19,11 @@ test('anexa imagem, remove, anexa de novo e envia', async () => {
   const input = page.getByRole('textbox', { name: 'Mensagem para o Claude' })
   await input.fill('veja')
   await input.press('Enter')
-  await expect(page.getByTestId('user-bubble')).toContainText('1 imagem(ns)')
-  await expect(page.getByRole('img', { name: 'print.png' })).toHaveCount(0)
+  // The image moves from the composer into the sent bubble.
+  const bubble = page.getByTestId('user-bubble')
+  await expect(bubble.getByRole('img', { name: 'print.png' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'print.png' })).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Remover imagem print.png' })).toHaveCount(0)
 
   // Not an inline image and not on disk (no path to hand the agent).
   await fileInput.setInputFiles({ name: 'grande.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') })
@@ -35,7 +38,7 @@ test('envia só com imagem, sem texto', async () => {
   await expect(page.getByRole('img', { name: 'print.png' })).toBeVisible()
   const input = page.getByRole('textbox', { name: 'Mensagem para o Claude' })
   await input.press('Enter')
-  await expect(page.getByTestId('user-bubble')).toContainText('1 imagem(ns)')
+  await expect(page.getByTestId('user-bubble').getByRole('img', { name: 'print.png' })).toBeVisible()
   await app.close()
 })
 
@@ -91,6 +94,22 @@ test('clique na miniatura abre a imagem em tela cheia; setas navegam, Esc fecha'
   await page.getByRole('button', { name: 'Ampliar imagem b.png' }).click()
   await expect(viewer).toBeVisible()
   await viewer.click({ position: { x: 5, y: 5 } })
+  await expect(viewer).toHaveCount(0)
+  await app.close()
+})
+
+test('imagem enviada também amplia ao clicar no balão do chat', async () => {
+  const { app, page } = await openAgent()
+  await page.getByTestId('image-input').setInputFiles({ name: 'enviada.png', mimeType: 'image/png', buffer: PNG })
+  const input = page.getByRole('textbox', { name: 'Mensagem para o Claude' })
+  await input.fill('olha')
+  await input.press('Enter')
+  const bubble = page.getByTestId('user-bubble')
+  await expect(bubble).toContainText('olha')
+  await bubble.getByRole('button', { name: 'Ampliar imagem enviada.png' }).click()
+  const viewer = page.getByTestId('image-viewer')
+  await expect(page.getByRole('img', { name: 'enviada.png (ampliada)' })).toBeVisible()
+  await page.keyboard.press('Escape')
   await expect(viewer).toHaveCount(0)
   await app.close()
 })

@@ -239,7 +239,7 @@ export class AgentSession {
       ...(text ? [{ type: 'text', text }] : []),
     ]
     const id = this.newId()
-    this.emit({ kind: 'user', id, text, images: images.length })
+    this.emit({ kind: 'user', id, text, images })
     this.turnsInFlight++
     this.setState('running')
     // Same id as the chat's user item: the CLI keeps it in the transcript and checkpoints by it (/rewind).

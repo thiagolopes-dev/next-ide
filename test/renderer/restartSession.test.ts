@@ -45,7 +45,7 @@ describe('restartSession', () => {
     }) as unknown as RestartSessionDeps['invoke']
     const deps = makeDeps({ invoke })
     const next: AgentPanelParams = { type: 'agent', projectPath: '/p', sessionId: 'restored' }
-    const history = [{ kind: 'user' as const, id: 'h1', text: 'pergunta antiga', images: 0 }]
+    const history = [{ kind: 'user' as const, id: 'h1', text: 'pergunta antiga', images: [] }]
 
     await restartSession('panel1', next, history, deps)
 
@@ -56,7 +56,7 @@ describe('restartSession', () => {
   it('rolls back chat and params and retries the previous session when agent:create fails', async () => {
     const prevChat = {
       ...initialChat,
-      items: [{ type: 'user' as const, id: 'u1', text: 'antiga', images: 0 }],
+      items: [{ type: 'user' as const, id: 'u1', text: 'antiga', images: [] }],
       tasks: [{ id: 't1', description: 'rodando', status: 'running' as const, background: false }],
     }
     const prevParams: AgentPanelParams = { type: 'agent', projectPath: '/p', sessionId: 'old' }
@@ -74,7 +74,7 @@ describe('restartSession', () => {
     })
     const next: AgentPanelParams = { type: 'agent', projectPath: '/p', sessionId: 'new-session' }
 
-    await expect(restartSession('panel1', next, [{ kind: 'user', id: 'h1', text: 'pergunta antiga', images: 0 }], deps)).resolves.toBe(false)
+    await expect(restartSession('panel1', next, [{ kind: 'user', id: 'h1', text: 'pergunta antiga', images: [] }], deps)).resolves.toBe(false)
 
     // A dead query's tasks can't be stopped anymore, so the rollback clears them.
     expect(deps.setChat).toHaveBeenCalledWith('panel1', { ...prevChat, tasks: [] })
