@@ -93,7 +93,7 @@ export function StatusLine({ panelId, projectPath, chat, configOpen, onConfigClo
   }
 
   return (
-    <div className="relative border-t border-neutral-900 px-3 py-1 text-[11px] text-neutral-500" data-testid="status-line">
+    <div className="relative mx-auto w-full max-w-[calc(48rem+2rem)] px-5 pb-1.5 text-[11px] text-neutral-500" data-testid="status-line">
       {/* Wraps instead of truncating: narrow split panes still show everything. */}
       <div className="flex items-start gap-2">
         {branch && (
@@ -134,7 +134,7 @@ export function StatusLine({ panelId, projectPath, chat, configOpen, onConfigClo
       </div>
       {picking && <BranchPicker projectPath={projectPath} onClose={() => setPicking(false)} onSwitched={refresh} className="absolute bottom-full left-2 mb-1" />}
       {configOpen && (
-        <div role="dialog" aria-label="Configurar statusline" className="absolute right-2 bottom-full z-10 mb-1 w-64 rounded border border-neutral-700 bg-neutral-900 p-3 text-xs text-neutral-300">
+        <div role="dialog" aria-label="Configurar statusline" className="absolute right-2 bottom-full z-10 mb-1 w-64 rounded-xl border border-white/10 bg-neutral-900 p-3 shadow-xl shadow-black/40 text-xs text-neutral-300">
           {STATUS_SEGMENTS.map((id) => (
             <label key={id} className="flex items-center gap-2 py-0.5">
               <input type="checkbox" checked={settings.statusline.segments.includes(id)} onChange={(e) => toggle(id, e.target.checked)} />
@@ -149,7 +149,7 @@ export function StatusLine({ panelId, projectPath, chat, configOpen, onConfigClo
             />
             {SEGMENT_LABELS.customScript}
           </label>
-          <button className="mt-2 rounded bg-neutral-800 px-2 py-0.5 hover:bg-neutral-700" onClick={onConfigClose}>
+          <button className="mt-2 rounded-lg bg-neutral-800 px-2 py-0.5 hover:bg-neutral-700" onClick={onConfigClose}>
             Fechar
           </button>
         </div>

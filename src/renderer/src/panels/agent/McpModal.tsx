@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { McpServer } from '@shared/agent'
 import { useDock } from '../../dock/dockStore'
+import { DIALOG, OVERLAY } from './dialogStyle'
 import { useDialogKeys } from './useDialogKeys'
 
 const LABEL: Record<McpServer['status'], string> = {
@@ -49,11 +50,11 @@ export function McpModal({ panelId, projectPath, onClose }: { panelId: string; p
     onClose()
   }
   return (
-    <div className="absolute inset-0 z-10 flex items-start justify-center bg-black/60 pt-16" onMouseDown={onClose}>
-      <div role="dialog" aria-label="Servidores MCP" {...dialog} className="w-[min(560px,90%)] rounded border outline-none border-neutral-700 bg-neutral-900 p-3 text-sm" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="mb-2 flex items-center justify-between">
-          <span className="font-medium">Servidores MCP</span>
-          <button className="rounded bg-neutral-800 px-2 py-0.5 text-xs hover:bg-neutral-700" onClick={load}>
+    <div className={OVERLAY} onMouseDown={onClose}>
+      <div role="dialog" aria-label="Servidores MCP" {...dialog} className={`w-[min(620px,92%)] ${DIALOG}`} onMouseDown={(e) => e.stopPropagation()}>
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-base font-medium text-neutral-100">Servidores MCP</span>
+          <button className="rounded-lg bg-neutral-800 px-2 py-0.5 text-xs hover:bg-neutral-700" onClick={load}>
             Recarregar
           </button>
         </div>
@@ -62,7 +63,7 @@ export function McpModal({ panelId, projectPath, onClose }: { panelId: string; p
         {servers?.length === 0 && <div className="text-neutral-500">Nenhum servidor MCP configurado.</div>}
         <ul className="space-y-1">
           {servers?.map((s) => (
-            <li key={s.name} data-testid="mcp-row" className="flex items-center gap-2 rounded px-2 py-1 hover:bg-neutral-800/60">
+            <li key={s.name} data-testid="mcp-row" className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-neutral-800/60">
               <span className="min-w-0 flex-1">
                 <span className="text-neutral-100">{s.name}</span>
                 {s.version && <span className="ml-1 text-xs text-neutral-500">v{s.version}</span>}
@@ -73,7 +74,7 @@ export function McpModal({ panelId, projectPath, onClose }: { panelId: string; p
               <button
                 aria-label={`${s.status === 'disabled' ? 'Ligar' : 'Desligar'} ${s.name}`}
                 disabled={busy !== null}
-                className="rounded bg-neutral-800 px-2 py-0.5 text-xs hover:bg-neutral-700 disabled:opacity-40"
+                className="rounded-lg bg-neutral-800 px-2 py-0.5 text-xs hover:bg-neutral-700 disabled:opacity-40"
                 onClick={() => act(s.name, () => window.api.invoke('agent:toggleMcp', panelId, s.name, s.status === 'disabled'))}
               >
                 {s.status === 'disabled' ? 'Ligar' : 'Desligar'}
@@ -82,14 +83,14 @@ export function McpModal({ panelId, projectPath, onClose }: { panelId: string; p
                 <button
                   aria-label={`Reconectar ${s.name}`}
                   disabled={busy !== null}
-                  className="rounded bg-neutral-800 px-2 py-0.5 text-xs hover:bg-neutral-700 disabled:opacity-40"
+                  className="rounded-lg bg-neutral-800 px-2 py-0.5 text-xs hover:bg-neutral-700 disabled:opacity-40"
                   onClick={() => act(s.name, () => window.api.invoke('agent:reconnectMcp', panelId, s.name))}
                 >
                   ↻
                 </button>
               )}
               {s.status === 'needs-auth' && (
-                <button className="rounded bg-neutral-800 px-2 py-0.5 text-xs hover:bg-neutral-700" onClick={openTerminal}>
+                <button className="rounded-lg bg-neutral-800 px-2 py-0.5 text-xs hover:bg-neutral-700" onClick={openTerminal}>
                   Abrir em terminal
                 </button>
               )}

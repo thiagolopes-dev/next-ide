@@ -47,7 +47,7 @@ export function App() {
       <main className="flex min-w-0 flex-col">
         {/* With the sidebar gone the traffic lights and the toggle sit over the dock: give them a title strip. */}
         {collapsed && <div className="h-9 shrink-0 [-webkit-app-region:drag]" data-testid="collapsed-titlebar" />}
-        <div className="min-h-0 flex-1">
+        <div className="min-h-0 flex-1 pr-1.5 pb-1.5">
           <Dock />
         </div>
       </main>

@@ -15,7 +15,7 @@ export function ActiveSessions() {
         return (
           <button
             key={id}
-            className="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs text-neutral-300 hover:bg-neutral-800"
+            className="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left text-xs text-neutral-300 hover:bg-white/5"
             onClick={() => useDock.getState().focus(id)}
           >
             <span className={stateDotClass(s.state)} />

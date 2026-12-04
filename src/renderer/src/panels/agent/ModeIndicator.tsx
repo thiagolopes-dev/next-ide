@@ -5,7 +5,7 @@ import { modeOption } from '../../agent/permissions'
 export function ModeIndicator({ mode, onCycle }: { mode: PermissionMode | undefined; onCycle(): void }) {
   const option = modeOption(mode)
   return (
-    <button data-testid="mode-indicator" title="Shift+Tab alterna o modo" className="whitespace-nowrap rounded px-1 hover:bg-neutral-800" onClick={onCycle}>
+    <button data-testid="mode-indicator" title="Shift+Tab alterna o modo" className="whitespace-nowrap rounded-lg px-1.5 py-0.5 hover:bg-white/10" onClick={onCycle}>
       <span style={{ color: option.color }}>
         {option.icon && `${option.icon} `}
         {option.label}

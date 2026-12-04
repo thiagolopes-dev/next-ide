@@ -1,9 +1,9 @@
 import type { RemoteControl } from '@shared/agent'
 import { RemoteIcon } from './icons'
 
-const BASE = 'relative flex h-7 w-7 items-center justify-center rounded-md ring-1 transition hover:bg-neutral-800 disabled:opacity-40'
+const BASE = 'relative flex h-7 w-7 items-center justify-center rounded-lg ring-1 transition hover:bg-white/10 disabled:opacity-40'
 const TONE: Record<RemoteControl['status'] | 'off', string> = {
-  off: 'text-neutral-400 ring-neutral-800 hover:text-neutral-100',
+  off: 'text-neutral-400 ring-transparent hover:text-neutral-100',
   connecting: 'text-amber-400 ring-amber-700/60',
   connected: 'text-emerald-400 ring-emerald-700/60',
   failed: 'text-red-400 ring-red-800/60',
@@ -22,7 +22,7 @@ export function RemoteControlButton({ remote, onToggle }: { remote: RemoteContro
   return (
     <>
       <button aria-label="Remote Control" aria-pressed={status !== 'off'} data-testid="remote-control" data-status={status} title={title} className={`${BASE} ${TONE[status]}`} onClick={onToggle}>
-        {status === 'connecting' && <span className="absolute inset-0 animate-pulse rounded-md bg-amber-500/15" />}
+        {status === 'connecting' && <span className="absolute inset-0 animate-pulse rounded-lg bg-amber-500/15" />}
         <RemoteIcon className="relative h-4 w-4" />
       </button>
       {remote?.url && status === 'connected' && (

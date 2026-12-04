@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ContextUsage } from '@shared/agent'
+import { DIALOG, DIALOG_TITLE, OVERLAY } from './dialogStyle'
 import { useDialogKeys } from './useDialogKeys'
 
 const fmt = (n: number) => n.toLocaleString('pt-BR')
@@ -22,9 +23,9 @@ export function ContextModal({ panelId, onClose }: { panelId: string; onClose():
   const dialog = useDialogKeys(onClose)
   const used = usage?.categories.filter((c) => c.kind !== 'free') ?? []
   return (
-    <div className="absolute inset-0 z-10 flex items-start justify-center bg-black/60 pt-16" onMouseDown={onClose}>
-      <div role="dialog" aria-label="Uso do contexto" {...dialog} className="w-[min(560px,90%)] rounded border outline-none border-neutral-700 bg-neutral-900 p-3 text-sm" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="mb-2 font-medium">Uso do contexto</div>
+    <div className={OVERLAY} onMouseDown={onClose}>
+      <div role="dialog" aria-label="Uso do contexto" {...dialog} className={`w-[min(620px,92%)] ${DIALOG}`} onMouseDown={(e) => e.stopPropagation()}>
+        <div className={DIALOG_TITLE}>Uso do contexto</div>
         {error && <div className="text-amber-300">{error}</div>}
         {!usage && !error && <div className="text-neutral-500">Carregando…</div>}
         {usage && (
@@ -32,7 +33,7 @@ export function ContextModal({ panelId, onClose }: { panelId: string; onClose():
             <div data-testid="context-total" className="mb-2 text-neutral-300">
               {fmt(usage.totalTokens)} / {fmt(usage.maxTokens)} tokens ({Math.round(usage.percentage)}%) · {usage.model}
             </div>
-            <div className="mb-3 flex h-3 overflow-hidden rounded bg-neutral-800">
+            <div className="mb-3 flex h-2.5 overflow-hidden rounded-full bg-neutral-800">
               {used.map((c, i) => (
                 <div key={`${i}:${c.name}`} title={`${c.name}: ${fmt(c.tokens)}`} style={{ width: `${(c.tokens / usage.maxTokens) * 100}%`, background: colorOf(c.color) }} />
               ))}

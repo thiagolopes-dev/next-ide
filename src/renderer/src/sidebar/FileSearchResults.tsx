@@ -19,7 +19,7 @@ export function FileSearchResults({ projectPath, query }: { projectPath: string;
           key={rel}
           data-testid="file-search-result"
           title={rel}
-          className="flex w-full items-center gap-1 rounded py-0.5 pr-1 pl-8 text-left text-xs text-neutral-300 hover:bg-neutral-800/70"
+          className="flex w-full items-center gap-1 rounded-md py-0.5 pr-1 pl-8 text-left text-xs text-neutral-300 hover:bg-white/5"
           onClick={() => useDock.getState().openFile({ type: 'file', projectPath, filePath: `${projectPath}/${rel}` })}
         >
           <FileIcon name={rel.slice(rel.lastIndexOf('/') + 1)} />

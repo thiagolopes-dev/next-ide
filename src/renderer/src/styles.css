@@ -133,3 +133,35 @@ body {
   max-width: none !important;
   width: min(92vw, 1400px);
 }
+
+/* Dock: each group is a rounded card on the app surface, its tabs are pills (see Dock.tsx: gap between groups). */
+/* dockview puts the theme class on an ancestor (.dv-shell): redefining the variables here wins by inheritance. */
+.next-dock {
+  --dv-tabs-and-actions-container-background-color: transparent;
+  --dv-tabs-and-actions-container-height: 38px;
+  --dv-activegroup-visiblepanel-tab-background-color: rgb(255 255 255 / 0.08);
+  --dv-activegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-inactivegroup-visiblepanel-tab-background-color: rgb(255 255 255 / 0.05);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-tab-divider-color: transparent;
+  --dv-separator-border: transparent;
+  --dv-tab-margin: 5px 2px;
+}
+.next-dock .dv-groupview {
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.06);
+  background-color: rgb(255 255 255 / 0.02);
+}
+.next-dock .dv-tabs-and-actions-container {
+  padding: 0 4px;
+}
+.next-dock .dv-tab {
+  padding: 0;
+  border-radius: 8px;
+}
+.next-dock .dv-tab.dv-inactive-tab:hover {
+  background-color: rgb(255 255 255 / 0.04) !important;
+}
+.next-dock .dv-resize-container {
+  border-radius: 12px;
+}

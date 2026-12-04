@@ -33,7 +33,7 @@ export function TasksBar({ panelId, tasks }: { panelId: string; tasks: TaskInfo[
       .then((r) => !r.ok && useAgents.getState().setNotice(panelId, { text: r.message, command: '' }))
       .catch((err) => useAgents.getState().setNotice(panelId, { text: err instanceof Error ? err.message : String(err), command: '' }))
   return (
-    <div data-testid="tasks-bar" className="mx-2 mb-1 space-y-0.5 rounded border border-neutral-800 bg-neutral-900/60 px-2 py-1 text-xs">
+    <div data-testid="tasks-bar" className="mx-auto mb-2 w-[calc(100%-2rem)] max-w-3xl space-y-0.5 rounded-xl border border-white/10 bg-neutral-900/60 px-2 py-1 text-xs">
       {visible.map((t) => (
         <div key={t.id} className="flex items-center gap-2">
           <span className={t.status === 'running' ? 'text-sky-400' : 'text-neutral-500'}>{t.status === 'running' ? '●' : '○'}</span>

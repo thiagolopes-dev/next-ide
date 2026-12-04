@@ -42,11 +42,11 @@ export function WorkspaceSection({ workspace, draggable }: { workspace: Workspac
           e.preventDefault()
           move(id, workspace.id)
         }}
-        className={`group flex items-center gap-1 rounded px-2 py-1 hover:bg-neutral-800/50 ${dropTarget ? 'ring-1 ring-orange-500/60' : ''}`}
+        className={`group flex items-center gap-1.5 rounded-lg px-1 py-1 hover:bg-white/5 ${dropTarget ? 'ring-1 ring-orange-500/60' : ''}`}
       >
         <button
           aria-label={workspace.collapsed ? `Expandir ${workspace.name}` : `Recolher ${workspace.name}`}
-          className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-neutral-400 hover:bg-neutral-700/60 hover:text-neutral-100"
+          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-neutral-400 hover:bg-white/10 hover:text-neutral-100"
           onClick={() => toggle(workspace.id)}
         >
           <Chevron open={!workspace.collapsed} />
@@ -54,7 +54,7 @@ export function WorkspaceSection({ workspace, draggable }: { workspace: Workspac
         {editing ? (
           <input
             autoFocus
-            className="min-w-0 flex-1 rounded bg-neutral-900 px-1 text-sm outline-none ring-1 ring-neutral-700"
+            className="min-w-0 flex-1 rounded-md bg-white/5 px-1.5 text-sm outline-none ring-1 ring-white/15"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onBlur={() => setEditing(false)}
@@ -80,14 +80,14 @@ export function WorkspaceSection({ workspace, draggable }: { workspace: Workspac
         <button
           aria-label={`Adicionar pasta em ${workspace.name}`}
           title="Adicionar pasta"
-          className="rounded px-1 text-xs text-neutral-400 hover:bg-neutral-700"
+          className="rounded-md px-1 text-xs text-neutral-400 hover:bg-white/10"
           onClick={() => void addFolder(workspace.id)}
         >
           +
         </button>
         <button
           aria-label={`Remover workspace ${workspace.name}`}
-          className={`rounded px-1 text-xs ${confirmRemove ? 'text-red-400' : 'invisible text-neutral-500 group-hover:visible'}`}
+          className={`rounded-md px-1 text-xs ${confirmRemove ? 'text-red-400' : 'invisible text-neutral-500 group-hover:visible'}`}
           onClick={() => (confirmRemove ? remove(workspace.id) : setConfirmRemove(true))}
         >
           {confirmRemove ? 'remover?' : '×'}

@@ -19,7 +19,7 @@ import { SlashMenu } from './SlashMenu'
 
 const IS_MAC = /Mac/.test(navigator.userAgent)
 const ICON_BUTTON =
-  'flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 ring-1 ring-neutral-800 transition hover:bg-neutral-800 hover:text-neutral-100 disabled:opacity-40'
+  'flex h-7 w-7 items-center justify-center rounded-lg text-neutral-400 transition hover:bg-white/10 hover:text-neutral-100 disabled:opacity-40'
 
 type Props = {
   panelId: string
@@ -297,7 +297,8 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
   return (
     <div
       ref={root}
-      className="border-t border-neutral-800 p-2"
+      // Same centred column as the chat (ChatView: max-w-3xl inside px-4).
+      className="mx-auto w-full max-w-[calc(48rem+2rem)] px-4 pt-1 pb-2"
     >
       {dragging && (
         // Positioned against the agent panel (the nearest `relative` ancestor), so it covers the whole chat.
@@ -313,7 +314,7 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
       <SlashMenu items={menuItems} activeIndex={Math.min(menuIndex, Math.max(menuItems.length - 1, 0))} onPick={choose} />
       <MentionMenu items={mentionItems} activeIndex={activeIndex(mentionItems.length)} onPick={pickMention} />
       {notice && (
-        <div data-testid="composer-notice" className="mb-1 flex items-center gap-2 rounded border border-amber-800 bg-amber-950/30 px-2 py-1 text-xs text-amber-200">
+        <div data-testid="composer-notice" className="mb-2 flex items-center gap-2 rounded-xl border border-amber-800 bg-amber-950/30 px-2 py-1 text-xs text-amber-200">
           <span className="flex-1">{notice.text}</span>
           {notice.command && (
             <button
@@ -335,10 +336,10 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
               <button
                 aria-label={`Ampliar imagem ${img.name}`}
                 title="Clique para ampliar"
-                className="block cursor-zoom-in rounded transition hover:ring-2 hover:ring-neutral-500"
+                className="block cursor-zoom-in rounded-lg transition hover:ring-2 hover:ring-neutral-500"
                 onClick={() => setViewing(i)}
               >
-                <img alt={img.name} src={`data:${img.mediaType};base64,${img.data}`} className="h-14 w-14 rounded border border-neutral-700 object-cover" />
+                <img alt={img.name} src={`data:${img.mediaType};base64,${img.data}`} className="h-14 w-14 rounded-lg border border-neutral-700 object-cover" />
               </button>
               <button
                 aria-label={`Remover imagem ${img.name}`}
@@ -352,6 +353,7 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
         </div>
       )}
       {viewing !== null && images[viewing] && <ImageViewer images={images} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />}
+      <div className="rounded-2xl bg-neutral-900 px-2 pt-1 pb-2 ring-1 ring-white/10 transition focus-within:ring-white/20">
       <textarea
         ref={textarea}
         data-composer={panelId}
@@ -365,7 +367,7 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
         }
         readOnly={dictating}
         rows={1}
-        className="w-full resize-none rounded bg-neutral-900 px-3 py-2 text-sm text-neutral-200 outline-none ring-1 ring-neutral-800 focus:ring-neutral-600"
+        className="w-full resize-none bg-transparent px-2 py-2 text-sm text-neutral-200 outline-none placeholder:text-neutral-500"
         value={text}
         onChange={(e) => {
           setText(e.target.value)
@@ -475,7 +477,7 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
           else setText(history.current.at(-1) ?? '')
         }}
       />
-      <div className="mt-1 flex items-center gap-2 text-xs text-neutral-500" data-testid="composer-toolbar">
+      <div className="flex items-center gap-1.5 px-1 text-xs text-neutral-500" data-testid="composer-toolbar">
         <button
           aria-label="Anexar arquivo"
           title="Anexar arquivo (ou arraste para o chat)"
@@ -505,13 +507,13 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
             title={dictating ? 'Parar ditado' : 'Ditado por voz'}
             className={
               dictating
-                ? 'relative flex h-7 w-7 items-center justify-center rounded-md bg-red-600 text-white shadow-[0_0_0_3px_rgba(220,38,38,0.25)] transition hover:bg-red-500 disabled:opacity-40'
+                ? 'relative flex h-7 w-7 items-center justify-center rounded-lg bg-red-600 text-white shadow-[0_0_0_3px_rgba(220,38,38,0.25)] transition hover:bg-red-500 disabled:opacity-40'
                 : ICON_BUTTON
             }
             disabled={dictationStopping}
             onClick={toggleDictation}
           >
-            {dictating && <span className="absolute inset-0 animate-ping rounded-md bg-red-500/40" />}
+            {dictating && <span className="absolute inset-0 animate-ping rounded-lg bg-red-500/40" />}
             {dictating ? <StopIcon className="relative h-3.5 w-3.5" /> : <MicIcon className="h-4 w-4" />}
           </button>
         )}
@@ -521,19 +523,20 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
         <ModeIndicator mode={chat.permissionMode} onCycle={onCycleMode} />
         <span className="flex-1" />
         {busy ? (
-          <button aria-label="Parar" className="rounded bg-neutral-800 px-2 py-1 text-neutral-200 hover:bg-neutral-700" onClick={interrupt}>
+          <button aria-label="Parar" className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-700 text-neutral-100 hover:bg-neutral-600" onClick={interrupt}>
             ■
           </button>
         ) : (
           <button
             aria-label="Enviar"
-            className="rounded bg-orange-600 px-2 py-1 text-white hover:bg-orange-500 disabled:opacity-40"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-600 text-white hover:bg-orange-500 disabled:opacity-40"
             disabled={blocked || !canSend({ text, images: images.length, reading })}
             onClick={submit}
           >
             ↑
           </button>
         )}
+      </div>
       </div>
     </div>
   )

@@ -25,7 +25,7 @@ export function Sidebar() {
       <div className="px-3 pb-2">
         <input
           placeholder="Filtrar projetos"
-          className="w-full rounded bg-neutral-900 px-2 py-1 text-sm outline-none ring-1 ring-neutral-800 focus:ring-neutral-600"
+          className="w-full rounded-lg bg-white/5 px-2.5 py-1.5 text-sm outline-none ring-1 ring-transparent placeholder:text-neutral-500 focus:ring-white/15"
           value={query}
           onChange={(e) => useWorkspaces.getState().setQuery(e.target.value)}
         />
@@ -37,7 +37,7 @@ export function Sidebar() {
           <button
             aria-label="Novo workspace"
             title="Novo workspace"
-            className="rounded px-1 text-neutral-400 hover:bg-neutral-800"
+            className="rounded-md px-1 text-neutral-400 hover:bg-white/10"
             onClick={() => setCreating(true)}
           >
             +
@@ -45,7 +45,7 @@ export function Sidebar() {
           <button
             aria-label="Importar .code-workspace"
             title="Importar .code-workspace"
-            className="rounded px-1 text-xs text-neutral-400 hover:bg-neutral-800"
+            className="rounded-md px-1 text-xs text-neutral-400 hover:bg-white/10"
             onClick={() => void useWorkspaces.getState().importCodeWorkspace()}
           >
             ⇪
@@ -55,7 +55,7 @@ export function Sidebar() {
           <input
             autoFocus
             placeholder="Nome do workspace"
-            className="mx-2 mb-2 w-[calc(100%-1rem)] rounded bg-neutral-900 px-2 py-1 text-sm outline-none ring-1 ring-neutral-700"
+            className="mx-2 mb-2 w-[calc(100%-1rem)] rounded-lg bg-white/5 px-2.5 py-1.5 text-sm outline-none ring-1 ring-white/15"
             value={name}
             onChange={(e) => setName(e.target.value)}
             onBlur={() => setCreating(false)}

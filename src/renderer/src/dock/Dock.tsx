@@ -1,6 +1,7 @@
 import {
   DockviewReact,
   themeDark,
+  type DockviewTheme,
   type DockviewReadyEvent,
   type IDockviewPanelProps,
 } from 'dockview-react'
@@ -46,6 +47,9 @@ registerPanelRemovedListener((panelId, params) => {
 
 // Survives StrictMode's double-invoke of onReady: only the persistence listeners attached
 // for the api that is still current get to keep running.
+// Dark palette with a gap between groups, so each group reads as its own rounded card (styles.css: .next-dock).
+const theme: DockviewTheme = { ...themeDark, gap: 6 }
+
 let detachPersistence: (() => void) | null = null
 
 function Watermark() {
@@ -89,8 +93,8 @@ export function Dock() {
 
   return (
     <DockviewReact
-      className="h-full"
-      theme={themeDark}
+      className="next-dock h-full"
+      theme={theme}
       components={components}
       defaultTabComponent={PanelTab as FunctionComponent<any>}
       watermarkComponent={Watermark}

@@ -39,7 +39,7 @@ function FileTreeRow({ projectPath, entry, depth }: { projectPath: string; entry
         data-status={status ?? ''}
         title={entry.path}
         style={{ paddingLeft: `${depth * 12 + 8}px` }}
-        className={`flex w-full items-center gap-1 rounded py-0.5 pr-1 text-left text-xs hover:bg-neutral-800/70 ${status ? STATUS_CLASS[status] : 'text-neutral-300'}`}
+        className={`flex w-full items-center gap-1 rounded-md py-0.5 pr-1 text-left text-xs hover:bg-white/5 ${status ? STATUS_CLASS[status] : 'text-neutral-300'}`}
         onClick={onClick}
       >
         <span className="flex w-4 shrink-0 justify-center text-neutral-400">{entry.kind === 'dir' && <Chevron open={open} />}</span>
