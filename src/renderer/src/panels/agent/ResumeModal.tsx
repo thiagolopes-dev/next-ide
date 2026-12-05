@@ -20,6 +20,16 @@ function openSessionIds(): Set<string> {
   return ids
 }
 
+/** The panel already showing this session (live or waiting to resume), if any. */
+export function panelForSession(sessionId: string): string | null {
+  for (const [panelId, chat] of Object.entries(useAgents.getState().chats)) if (chat.sessionId === sessionId) return panelId
+  for (const panel of useDock.getState().api?.panels ?? []) {
+    const params = panel.params as PanelParams | undefined
+    if (params?.type === 'agent' && params.sessionId === sessionId) return panel.id
+  }
+  return null
+}
+
 export function ResumeModal({ projectPath, onPick, onClose }: { projectPath: string; onPick(sessionId: string): void; onClose(): void }) {
   const [sessions, setSessions] = useState<SessionSummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)

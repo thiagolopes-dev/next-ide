@@ -20,7 +20,7 @@ import { AgentsModal } from './AgentsModal'
 import { ContextModal } from './ContextModal'
 import { DirsBar } from './DirsBar'
 import { McpModal } from './McpModal'
-import { ResumeModal } from './ResumeModal'
+import { panelForSession, ResumeModal } from './ResumeModal'
 import { RewindModal } from './RewindModal'
 import { StatusLine } from './StatusLine'
 import { TasksBar } from './TasksBar'
@@ -337,6 +337,15 @@ export function AgentPanel({ api, params }: IDockviewPanelProps<AgentPanelParams
 
   const resume = (sessionId: string) => {
     setResumeOpen(false)
+    // Already open in some tab (this one included): focus it rather than a second process on one transcript.
+    const owner = panelForSession(sessionId)
+    if (owner) return useDock.getState().focus(owner)
+    // A conversation in progress keeps its tab: the pick opens in a new one. An empty chat is taken over.
+    if (liveChat().items.some((it) => it.type === 'user')) {
+      const { additionalDirectories: _dirs, ...rest } = base()
+      useDock.getState().open({ ...rest, sessionId })
+      return
+    }
     void (async () => {
       const history = await window.api.invoke('agent:history', params.projectPath, sessionId)
       await restart({ ...base(), sessionId }, history)
