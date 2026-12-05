@@ -28,6 +28,8 @@ export type InvokeMap = {
   'layout:save': { args: [layout: LayoutState]; result: void }
   'fs:pickFolder': { args: []; result: string[] }
   'fs:pickWorkspaceFile': { args: []; result: { name: string; paths: string[] } | null }
+  /** Asks where to save (Save dialog) and writes `data` there; null = cancelled. base64 for binary files. */
+  'fs:saveAs': { args: [defaultName: string, data: string, encoding: 'utf8' | 'base64']; result: Outcome<string | null> }
   'git:info': { args: [projectPath: string]; result: GitInfo }
   'fs:list': { args: [projectPath: string, dir: string]; result: FsEntry[] }
   'fs:read': { args: [path: string]; result: FileContent }
@@ -112,6 +114,7 @@ export const INVOKE_CHANNELS = [
   'layout:save',
   'fs:pickFolder',
   'fs:pickWorkspaceFile',
+  'fs:saveAs',
   'git:info',
   'fs:list',
   'fs:read',

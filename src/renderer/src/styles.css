@@ -125,13 +125,9 @@ body {
   background: rgb(234 88 12 / 0.18);
 }
 
-/* Mermaid diagrams in chat (see MermaidBlock): the inline card fits the column; the expanded view can grow. */
+/* Mermaid diagrams in chat (see MermaidBlock): the inline card fits the column; DiagramViewer sizes its own. */
 .mermaid-diagram svg {
   height: auto;
-}
-.mermaid-expanded svg {
-  max-width: none !important;
-  width: min(92vw, 1400px);
 }
 
 /* Dock: each group is a rounded card on the app surface, its tabs are pills (see Dock.tsx: gap between groups). */

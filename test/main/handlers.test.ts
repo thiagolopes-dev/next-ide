@@ -24,6 +24,7 @@ function deps(over: Partial<HandlerDeps> = {}): HandlerDeps & { ptyCalls: unknow
     pickFolders: async () => ['/picked'],
     pickWorkspaceFile: async () => null,
     readTextFile: async () => '{}',
+    saveAs: async (name) => `/saved/${name}`,
     gitInfo: async () => ({ branch: 'dev' }),
     agents: new AgentManager({ emit: (id, e) => agentEvents.push([id, e]), runtime: () => ({ queryFn: fakeQuery }) }),
     sessions: fakeSessions,
@@ -173,6 +174,16 @@ describe('buildHandlers', () => {
       }),
     )
     expect(await h['fs:pickWorkspaceFile']()).toEqual({ name: 'papersystem', paths: [join(dir, 'api')] })
+  })
+
+  it('fs:saveAs decodes the data and keeps only the file name of the suggestion', async () => {
+    const calls: Array<[string, string]> = []
+    const h = buildHandlers(deps({ saveAs: async (name, data) => (calls.push([name, data.toString('utf8')]), `/saved/${name}`) }))
+    expect(await h['fs:saveAs']('../../etc/diagrama.png', Buffer.from('oi').toString('base64'), 'base64')).toEqual({ ok: true, value: '/saved/diagrama.png' })
+    expect(await h['fs:saveAs']('d.html', '<p>x</p>', 'utf8')).toEqual({ ok: true, value: '/saved/d.html' })
+    expect(calls).toEqual([['diagrama.png', 'oi'], ['d.html', '<p>x</p>']])
+    const failing = buildHandlers(deps({ saveAs: async () => Promise.reject(new Error('disco cheio')) }))
+    expect(await failing['fs:saveAs']('a.png', '', 'base64')).toEqual({ ok: false, message: 'disco cheio' })
   })
 
   it('fs:pickWorkspaceFile returns null when cancelled', async () => {

@@ -1,8 +1,8 @@
 import { app, BrowserWindow, dialog, ipcMain, Notification, shell, type MessageBoxSyncOptions } from 'electron'
 import { spawn } from 'node:child_process'
 import { existsSync, watch } from 'node:fs'
-import { readFile } from 'node:fs/promises'
-import { basename, delimiter, join } from 'node:path'
+import { readFile, writeFile } from 'node:fs/promises'
+import { basename, delimiter, extname, join } from 'node:path'
 import type { EventChannel, EventMap } from '@shared/ipc-contract'
 import { clampBlur, clampTransparency, type Settings } from '@shared/models'
 import { projectPaths } from '@shared/workspaces'
@@ -191,6 +191,23 @@ async function pickFolders(): Promise<string[]> {
   return result.canceled ? [] : result.filePaths
 }
 
+async function saveAs(defaultName: string, data: Buffer): Promise<string | null> {
+  // E2E: no native dialog (it would hang Playwright); write straight into the given folder.
+  const fakeDir = process.env.NEXT_IDE_E2E_SAVE_DIR
+  const ext = extname(defaultName).slice(1)
+  const target = fakeDir
+    ? join(fakeDir, defaultName)
+    : await dialog
+        .showSaveDialog(mainWindow!, {
+          defaultPath: join(app.getPath('downloads'), defaultName),
+          ...(ext ? { filters: [{ name: ext.toUpperCase(), extensions: [ext] }] } : {}),
+        })
+        .then((r) => (r.canceled ? null : (r.filePath ?? null)))
+  if (!target) return null
+  await writeFile(target, data)
+  return target
+}
+
 async function pickWorkspaceFile(): Promise<string | null> {
   if (process.env.NEXT_IDE_E2E_PICK_WORKSPACE) return process.env.NEXT_IDE_E2E_PICK_WORKSPACE
   const result = await dialog.showOpenDialog(mainWindow!, {
@@ -208,6 +225,7 @@ registerHandlers(
     pickFolders,
     pickWorkspaceFile,
     readTextFile: (p) => readFile(p, 'utf8'),
+    saveAs,
     gitInfo,
     agents,
     sessions: {

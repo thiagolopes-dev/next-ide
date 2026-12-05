@@ -1,8 +1,10 @@
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { renderMermaid, type MermaidResult } from '../../../../agent/mermaidRender'
 import { mermaidKind } from '../../../../agent/mermaidSource'
 import { BlockCard, CopyButton, HeaderButton, MarkdownSourceContext } from './BlockCard'
 import { CodeBlock } from './CodeBlock'
+import { DiagramViewer } from './DiagramViewer'
+import { useDiagramDownload, type DiagramFormat } from './useDiagramDownload'
 
 type State = { status: 'pending' } | { status: 'ok'; result: MermaidResult } | { status: 'error'; message: string }
 
@@ -39,13 +41,6 @@ export function MermaidBlock({ text }: { text: string }) {
     }
   }, [text, streaming])
 
-  useEffect(() => {
-    if (!expanded) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setExpanded(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [expanded])
-
   if (state.status === 'error') {
     return (
       <div data-testid="mermaid-error">
@@ -58,12 +53,13 @@ export function MermaidBlock({ text }: { text: string }) {
   const kind = mermaidKind(text)
   const nodes = state.status === 'ok' ? state.result.nodes : 0
   const svg = state.status === 'ok' ? state.result.svg : ''
+  const meta = nodes > 0 && kind === 'Fluxograma' ? `${nodes} etapas` : undefined
   return (
     <>
       <BlockCard
         label={kind}
         testId="mermaid-card"
-        meta={nodes > 0 && kind === 'Fluxograma' ? `${nodes} etapas` : undefined}
+        meta={meta}
         actions={
           <>
             {svg && (
@@ -72,6 +68,7 @@ export function MermaidBlock({ text }: { text: string }) {
               </HeaderButton>
             )}
             {svg && !showCode && <HeaderButton onClick={() => setExpanded(true)}>Ampliar</HeaderButton>}
+            {svg && <DownloadMenu svg={svg} kind={kind} />}
             <CopyButton text={text} />
           </>
         }
@@ -93,19 +90,54 @@ export function MermaidBlock({ text }: { text: string }) {
           />
         )}
       </BlockCard>
-      {expanded && svg && (
-        <div
-          className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/80 p-8 backdrop-blur-sm"
-          onClick={() => setExpanded(false)}
-          role="dialog"
-          aria-label={`${kind} ampliado`}
-        >
-          <div
-            className="mermaid-diagram mermaid-expanded max-h-full max-w-full overflow-auto rounded-xl border border-neutral-800 bg-[#1c1c1b] p-6"
-            dangerouslySetInnerHTML={{ __html: svg }}
-          />
+      {expanded && svg && <DiagramViewer svg={svg} kind={kind} meta={meta} onClose={() => setExpanded(false)} />}
+    </>
+  )
+}
+
+/** "Baixar" in the card header: a small menu with PNG and HTML. */
+function DownloadMenu({ svg, kind }: { svg: string; kind: string }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const download = useDiagramDownload(svg, kind)
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('mousedown', onDown)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('mousedown', onDown)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+  const pick = (format: DiagramFormat) => {
+    setOpen(false)
+    download.save(format)
+  }
+  const item = 'block w-full rounded-md px-2.5 py-1.5 text-left text-xs text-neutral-200 hover:bg-white/10'
+  return (
+    <div ref={ref} className="relative">
+      <HeaderButton onClick={() => setOpen((v) => !v)} active={open}>
+        {download.busy ? 'Salvando…' : 'Baixar'}
+      </HeaderButton>
+      {open && (
+        <div role="menu" className="absolute top-full right-0 z-20 mt-1 w-52 rounded-lg border border-white/10 bg-neutral-900 p-1 shadow-xl shadow-black/50">
+          <button type="button" role="menuitem" className={item} onClick={() => pick('png')}>
+            PNG <span className="text-neutral-500">· imagem</span>
+          </button>
+          <button type="button" role="menuitem" className={item} onClick={() => pick('html')}>
+            HTML <span className="text-neutral-500">· abre no navegador</span>
+          </button>
         </div>
       )}
-    </>
+      {download.notice && (
+        <div role="status" data-testid="diagram-notice" className="absolute top-full right-0 z-20 mt-1 max-w-[28rem] truncate rounded-lg border border-white/10 bg-neutral-900 px-2.5 py-1.5 text-[11px] text-neutral-300 shadow-xl">
+          {download.notice}
+        </div>
+      )}
+    </div>
   )
 }

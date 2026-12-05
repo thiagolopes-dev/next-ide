@@ -1,6 +1,6 @@
 import { stat, realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { isAbsolute, join, resolve } from 'node:path'
+import { basename, isAbsolute, join, resolve } from 'node:path'
 import type { StatusLineInput } from '@shared/agent'
 import type { Handlers } from '@shared/ipc-contract'
 import { sanitizeLayout } from '@shared/layout'
@@ -22,6 +22,8 @@ export type HandlerDeps = {
   pickFolders: () => Promise<string[]>
   pickWorkspaceFile: () => Promise<string | null>
   readTextFile: (path: string) => Promise<string>
+  /** Save dialog for a file the renderer made (a diagram export); resolves the chosen path or null. */
+  saveAs: (defaultName: string, data: Buffer) => Promise<string | null>
   gitInfo: (cwd: string) => Promise<GitInfo>
   agents: Pick<AgentManager, 'create' | 'get' | 'close' | 'projectOf'>
   sessions: SessionStoreApi
@@ -65,6 +67,13 @@ export function buildHandlers(d: HandlerDeps): Handlers {
     'layout:get': async () => sanitizeLayout(await d.stores.layout.read()),
     'layout:save': (layout) => d.stores.layout.schedule(layout),
     'fs:pickFolder': () => d.pickFolders(),
+    'fs:saveAs': async (defaultName, data, encoding) => {
+      try {
+        return { ok: true as const, value: await d.saveAs(basename(defaultName) || 'arquivo', Buffer.from(data, encoding)) }
+      } catch (err) {
+        return { ok: false as const, message: err instanceof Error ? err.message : String(err) }
+      }
+    },
     'fs:pickWorkspaceFile': async () => {
       const file = await d.pickWorkspaceFile()
       if (!file) return null
