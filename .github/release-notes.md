@@ -1,11 +1,13 @@
-## What's new in 0.1.6
+## What's new in 0.1.7
 
-**Layout**
-- **Rounded, minimal look**: panels are rounded cards with pill tabs and a small gap between them, the composer is one rounded card centered under the chat, and the agent dialogs share the same centered style. Project color dots and tab color lines are gone.
-- **Larger resume dialog**: the `/resume` list is wider and taller, shows how many conversations the project has, and marks the ones already open in a tab.
+**Agent chat**
+- **Claude's questions as cards**: when Claude asks a multiple-choice question (AskUserQuestion), it shows as a card like in Claude Desktop. Click an option (or press 1-4), tick several when the question allows it, or type your own answer in "Outro". Several questions go one at a time; once answered, the card folds into a summary of your choices. Before, these questions showed as a plain allow/deny prompt and Claude got no answer.
+- **Full-window diagrams**: "Ampliar" now covers the whole window and fits the diagram to it. Zoom with pinch, ⌘+scroll or the + − buttons, drag to move, and switch to native full screen.
+- **Download diagrams**: save any diagram as a PNG image (2×) or a standalone HTML page that opens in any browser, from the full-window view or the new "Baixar" menu on the card.
+- **Clickable file paths**: file paths Claude writes in its reply (`src/app.ts:42`, `AgentPanel.tsx`, `[file](src/a.ts#L12)`) open the file in a tab, at the line. Only files that exist in the project become links.
 
 **Fixes**
-- **`/resume` no longer replaces the conversation you are in**: picking a session opens it in a new tab next to the current one. An empty chat is still reused, and a session that is already open in another tab is focused instead of opened twice.
+- With the sidebar collapsed, the panels no longer run past the bottom of the window.
 
 ## Install
 
