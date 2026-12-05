@@ -5,6 +5,7 @@ import { markdownImageMode, markdownUrlTransform } from '../../../agent/markdown
 import { isMermaidLang } from '../../../agent/mermaidSource'
 import { MarkdownSourceContext } from './markdown/BlockCard'
 import { CodeBlock } from './markdown/CodeBlock'
+import { InlineCode, MarkdownLink } from './markdown/FileRef'
 import { MermaidBlock } from './markdown/MermaidBlock'
 import { TableBlock, tableParts } from './markdown/TableBlock'
 
@@ -25,11 +26,7 @@ const components: Components = {
     )
   },
   p: ({ children }) => <p className="my-2 leading-relaxed">{children}</p>,
-  a: ({ children, href }) => (
-    <a href={href} target="_blank" rel="noreferrer" className="text-sky-400 underline">
-      {children}
-    </a>
-  ),
+  a: ({ children, href }) => <MarkdownLink href={href}>{children}</MarkdownLink>,
   strong: ({ children }) => <strong className="font-semibold text-[#ecebe4]">{children}</strong>,
   em: ({ children }) => <em className="text-neutral-300 italic">{children}</em>,
   ul: ({ children }) => <ul className="my-2 list-disc space-y-1 pl-5 marker:text-neutral-500">{children}</ul>,
@@ -48,12 +45,7 @@ const components: Components = {
     const text = String(code?.children ?? '').replace(/\n$/, '')
     return isMermaidLang(lang) ? <MermaidBlock text={text} /> : <CodeBlock lang={lang} text={text} />
   },
-  code: ({ children, className }) =>
-    className ? (
-      <code className={className}>{children}</code>
-    ) : (
-      <code className="rounded border border-neutral-700/60 bg-neutral-800/60 px-1 py-px font-mono text-[0.85em] text-[#e0ddd3]">{children}</code>
-    ),
+  code: ({ children, className }) => (className ? <code className={className}>{children}</code> : <InlineCode>{children}</InlineCode>),
   table: ({ children, node }) => <TableBlock position={node?.position}>{children}</TableBlock>,
   ...tableParts,
 }

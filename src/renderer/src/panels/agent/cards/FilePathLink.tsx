@@ -5,6 +5,12 @@ import { useDock } from '../../../dock/dockStore'
 import { useWorkspaces } from '../../../stores/workspaceStore'
 import { AgentPanelContext } from '../agentPanelContext'
 
+/** Opens an absolute path in a file tab, under whichever workspace project holds it. */
+export function openFileTarget(projectPath: string, abs: string, line?: number): void {
+  const owner = projectForPath(projectPaths(useWorkspaces.getState().workspaces), abs) ?? projectPath
+  useDock.getState().openFile({ type: 'file', projectPath: owner, filePath: abs, ...(line ? { line } : {}) })
+}
+
 export function FilePathLink({ path, line, className = '' }: { path: string; line?: number | undefined; className?: string }) {
   const { projectPath } = useContext(AgentPanelContext)
   const abs = resolveToolPath(projectPath, path)
@@ -18,8 +24,7 @@ export function FilePathLink({ path, line, className = '' }: { path: string; lin
         // Links live inside <summary>: don't also toggle the card.
         e.preventDefault()
         e.stopPropagation()
-        const owner = projectForPath(projectPaths(useWorkspaces.getState().workspaces), abs) ?? projectPath
-        useDock.getState().openFile({ type: 'file', projectPath: owner, filePath: abs, ...(line ? { line } : {}) })
+        openFileTarget(projectPath, abs, line)
       }}
     >
       {path}
