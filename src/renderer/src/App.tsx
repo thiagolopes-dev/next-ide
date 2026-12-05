@@ -36,7 +36,7 @@ export function App() {
 
   return (
     <div
-      className="app-surface grid h-full text-neutral-300"
+      className="app-surface grid h-full grid-rows-[minmax(0,1fr)] text-neutral-300"
       // A `hidden` aside is display:none and leaves the grid, so collapsed is a single column for <main>.
       style={{ gridTemplateColumns: collapsed ? '1fr' : `${width}px auto 1fr` }}
     >
@@ -44,10 +44,10 @@ export function App() {
         <Sidebar />
       </aside>
       {!collapsed && <SidebarResizer width={width} onResize={setWidth} onCommit={commit} />}
-      <main className="flex min-w-0 flex-col">
+      <main className="flex min-h-0 min-w-0 flex-col">
         {/* With the sidebar gone the traffic lights and the toggle sit over the dock: give them a title strip. */}
         {collapsed && <div className="h-9 shrink-0 [-webkit-app-region:drag]" data-testid="collapsed-titlebar" />}
-        <div className="min-h-0 flex-1 pr-1.5 pb-1.5">
+        <div className="min-h-0 flex-1 overflow-hidden pr-1.5 pb-1.5">
           <Dock />
         </div>
       </main>

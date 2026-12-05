@@ -16,6 +16,8 @@ test('botão e ⌘B recolhem e reabrem a sidebar, estado sobrevive ao reabrir', 
   const mainWidth = await page.locator('main').evaluate((el) => el.getBoundingClientRect().width)
   const windowWidth = await page.evaluate(() => window.innerWidth)
   expect(mainWidth).toBeGreaterThan(windowWidth - 2)
+  // …nor grow past the bottom under the title strip (a 36px overflow used to add a page scrollbar).
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0)
 
   await page.keyboard.press('Meta+b')
   await expect(sidebar).toBeVisible()
