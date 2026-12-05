@@ -1,14 +1,11 @@
-## What's new in 0.1.5
+## What's new in 0.1.6
 
-**Agent chat**
-- **Bigger image preview**: click an attached image in the composer to open it full-window. Images you already sent show as thumbnails in the chat bubble and open the same way, also in resumed sessions. Esc or a click outside closes it; ← → step through several images.
-- **Tool runs grouped like Claude Desktop**: consecutive tool calls fold into one summary line (for example "Executou 3 comandos, leu 1 arquivo"), each expandable.
-- **Cards for diagrams, tables and code**: `mermaid` code blocks render as diagrams; code, tables and diagrams get a card with a label and a Copiar (copy) button; the chat column is centered and easier to read.
-- **Next-prompt suggestions**: after each reply the composer shows a suggested next prompt as ghost text; Tab fills it, Enter on an empty composer sends it. Suggestions that would run a slash command are never offered.
-- **Remote Control**: a toolbar button and the `/remote-control` (`/rc`) command hand the running session to claude.ai so you can continue it from another device.
+**Layout**
+- **Rounded, minimal look**: panels are rounded cards with pill tabs and a small gap between them, the composer is one rounded card centered under the chat, and the agent dialogs share the same centered style. Project color dots and tab color lines are gone.
+- **Larger resume dialog**: the `/resume` list is wider and taller, shows how many conversations the project has, and marks the ones already open in a tab.
 
 **Fixes**
-- A diagram's own init config can no longer inject CSS into the app's theme.
+- **`/resume` no longer replaces the conversation you are in**: picking a session opens it in a new tab next to the current one. An empty chat is still reused, and a session that is already open in another tab is focused instead of opened twice.
 
 ## Install
 
