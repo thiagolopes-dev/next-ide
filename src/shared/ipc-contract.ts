@@ -53,6 +53,8 @@ export type InvokeMap = {
   'agent:setEffort': { args: [panelId: string, effort: EffortLevel | null]; result: void }
   'agent:setDirs': { args: [panelId: string, dirs: string[]]; result: Outcome<string[]> }
   'agent:respondPermission': { args: [panelId: string, requestId: string, decision: PermissionDecision]; result: void }
+  /** AskUserQuestion: question text → answer (multi-select joined by ", "); null = the user skipped the questions. */
+  'agent:answerQuestion': { args: [panelId: string, requestId: string, answers: Record<string, string> | null]; result: void }
   'agent:commands': { args: [panelId: string]; result: CommandOption[] }
   'agent:models': { args: [panelId: string]; result: ModelOption[] }
   'agent:usage': { args: [panelId: string]; result: SessionUsage | null }
@@ -135,6 +137,7 @@ export const INVOKE_CHANNELS = [
   'agent:setEffort',
   'agent:setDirs',
   'agent:respondPermission',
+  'agent:answerQuestion',
   'agent:commands',
   'agent:models',
   'agent:usage',

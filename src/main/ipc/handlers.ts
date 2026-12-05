@@ -158,6 +158,7 @@ export function buildHandlers(d: HandlerDeps): Handlers {
       return r.ok ? { ok: true as const, value: resolved } : r
     },
     'agent:respondPermission': (panelId, requestId, decision) => d.agents.get(panelId).respondPermission(requestId, decision),
+    'agent:answerQuestion': (panelId, requestId, answers) => d.agents.get(panelId).answerQuestion(requestId, answers),
     'agent:commands': async (panelId) => {
       await d.agentReady()
       return d.agents.get(panelId).commands()

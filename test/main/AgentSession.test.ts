@@ -130,6 +130,24 @@ describe('AgentSession', () => {
     expect(s.currentState).toBe('running')
   })
 
+  it('answers AskUserQuestion by allowing it with the answers in the input; skipping denies', async () => {
+    const f = fake()
+    const { s, events } = session(f.fn)
+    s.send('pergunte')
+    const questions = [{ question: 'Qual banco?', header: 'Banco', options: [{ label: 'Postgres', description: '' }, { label: 'MySQL', description: '' }], multiSelect: false }]
+    const answered = f.calls[0]!.options.canUseTool('AskUserQuestion', { questions }, { signal: new AbortController().signal })
+    expect(s.currentState).toBe('awaiting_permission')
+    s.answerQuestion('id2', { 'Qual banco?': 'Postgres' })
+    await expect(answered).resolves.toEqual({ behavior: 'allow', updatedInput: { questions, answers: { 'Qual banco?': 'Postgres' } } })
+    expect(events).toContainEqual({ kind: 'permission-resolved', requestId: 'id2', decision: 'allow' })
+    expect(s.currentState).toBe('running')
+
+    const skipped = f.calls[0]!.options.canUseTool('AskUserQuestion', { questions }, { signal: new AbortController().signal })
+    s.answerQuestion('id3', null)
+    await expect(skipped).resolves.toMatchObject({ behavior: 'deny' })
+    expect(events).toContainEqual({ kind: 'permission-resolved', requestId: 'id3', decision: 'deny' })
+  })
+
   it('denies, and cancels when the SDK aborts the request', async () => {
     const f = fake()
     const { s, events } = session(f.fn)

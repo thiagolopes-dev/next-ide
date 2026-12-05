@@ -3,7 +3,9 @@ import type { ChatItem } from '../../../agent/chatReducer'
 import { sameItems } from '../../../agent/chatTree'
 import { ChatActionsContext } from '../chatActions'
 import { ErrorCard } from './ErrorCard'
+import { ASK_USER_QUESTION, parseQuestions } from '../../../agent/questions'
 import { PermissionCard } from './PermissionCard'
+import { QuestionCard } from './QuestionCard'
 import { TextBlock } from './TextBlock'
 import { ThinkingBlock } from './ThinkingBlock'
 import { ToolCard } from './ToolCard'
@@ -46,6 +48,8 @@ function ChatItemViewImpl({ item, descendants, panelId }: Props) {
         <ErrorCard message={item.message} {...(item.action === 'new-session' ? { action: { label: 'Nova sessão', onAction: actions.newSession } } : {})} />
       )
     case 'permission':
+      // Questions get their own card; one too malformed to show falls back to allow/deny.
+      if (item.toolName === ASK_USER_QUESTION && parseQuestions(item.input)) return <QuestionCard item={item} panelId={panelId} />
       return <PermissionCard item={item} panelId={panelId} />
   }
 }

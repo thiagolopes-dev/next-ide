@@ -79,6 +79,40 @@ export const fakeQuery: QueryFn = ({ prompt, options }) => {
           message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: toolId, content: result.behavior === 'allow' ? 'removido' : 'negado', is_error: result.behavior !== 'allow' }] },
         })
       }
+      if (text.includes('me faça perguntas')) {
+        // AskUserQuestion: the answers come back in the allowed input, as with the real CLI.
+        const input = {
+          questions: [
+            {
+              question: 'Qual banco de dados usar?',
+              header: 'Banco',
+              multiSelect: false,
+              options: [
+                { label: 'Postgres', description: 'Relacional, o padrão do time' },
+                { label: 'SQLite', description: 'Arquivo local, sem servidor', preview: 'DATABASE_URL=file:./dev.db' },
+              ],
+            },
+            {
+              question: 'Quais extras incluir?',
+              header: 'Extras',
+              multiSelect: true,
+              options: [
+                { label: 'Testes', description: 'Vitest com cobertura' },
+                { label: 'Docker', description: 'Compose para desenvolvimento' },
+                { label: 'CI', description: 'GitHub Actions' },
+              ],
+            },
+          ],
+        }
+        const toolId = `fake_ask_${turn}`
+        out.push({ type: 'assistant', parent_tool_use_id: null, message: { id: `${id}_ask`, content: [{ type: 'tool_use', id: toolId, name: 'AskUserQuestion', input }] } })
+        const result = await options.canUseTool('AskUserQuestion', input, { signal: new AbortController().signal })
+        const answers = result.behavior === 'allow' ? ((result.updatedInput as { answers?: Record<string, string> }).answers ?? {}) : null
+        const content = answers
+          ? `User has answered your questions: ${Object.entries(answers).map(([q, a]) => `"${q}"="${a}"`).join(', ')}. You can now continue with the user's answers in mind.`
+          : 'The user declined to answer.'
+        out.push({ type: 'user', parent_tool_use_id: null, message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: toolId, content, is_error: !answers }] } })
+      }
       if (text.includes('vários comandos')) {
         // A run of tool calls, one of them failing: the chat folds it into one summary line.
         const calls: Array<[string, Record<string, string>, string, boolean]> = [

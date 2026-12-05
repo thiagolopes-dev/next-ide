@@ -522,9 +522,8 @@ export class AgentSession {
   respondPermission(requestId: string, decision: PermissionDecision): void {
     const pending = this.pending.get(requestId)
     if (!pending) return
-    this.pending.delete(requestId)
-    pending.dispose()
-    pending.resolve(
+    this.settle(
+      requestId,
       decision === 'deny'
         ? { behavior: 'deny', message: 'O usuário negou esta ação.' }
         : {
@@ -532,7 +531,32 @@ export class AgentSession {
             updatedInput: pending.input,
             ...(decision === 'allow-always' && pending.suggestions ? { updatedPermissions: pending.suggestions } : {}),
           },
+      decision,
     )
+  }
+
+  /**
+   * AskUserQuestion goes through canUseTool like any tool; the CLI reads the user's choices from
+   * `answers` in the allowed input. null = the user skipped: deny, so the model asks in text instead.
+   */
+  answerQuestion(requestId: string, answers: Record<string, string> | null): void {
+    const pending = this.pending.get(requestId)
+    if (!pending) return
+    this.settle(
+      requestId,
+      answers
+        ? { behavior: 'allow', updatedInput: { ...pending.input, answers } }
+        : { behavior: 'deny', message: 'O usuário preferiu não responder às perguntas agora.' },
+      answers ? 'allow' : 'deny',
+    )
+  }
+
+  private settle(requestId: string, result: PermissionResultLike, decision: PermissionDecision): void {
+    const pending = this.pending.get(requestId)
+    if (!pending) return
+    this.pending.delete(requestId)
+    pending.dispose()
+    pending.resolve(result)
     this.emit({ kind: 'permission-resolved', requestId, decision })
     if (this.pending.size === 0) this.setState(this.turnsInFlight > 0 ? 'running' : 'idle')
   }
