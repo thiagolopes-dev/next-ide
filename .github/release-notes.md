@@ -1,13 +1,8 @@
-## What's new in 0.1.7
+## What's new in 0.1.8
 
 **Agent chat**
-- **Claude's questions as cards**: when Claude asks a multiple-choice question (AskUserQuestion), it shows as a card like in Claude Desktop. Click an option (or press 1-4), tick several when the question allows it, or type your own answer in "Outro". Several questions go one at a time; once answered, the card folds into a summary of your choices. Before, these questions showed as a plain allow/deny prompt and Claude got no answer.
-- **Full-window diagrams**: "Ampliar" now covers the whole window and fits the diagram to it. Zoom with pinch, ⌘+scroll or the + − buttons, drag to move, and switch to native full screen.
-- **Download diagrams**: save any diagram as a PNG image (2×) or a standalone HTML page that opens in any browser, from the full-window view or the new "Baixar" menu on the card.
-- **Clickable file paths**: file paths Claude writes in its reply (`src/app.ts:42`, `AgentPanel.tsx`, `[file](src/a.ts#L12)`) open the file in a tab, at the line. Only files that exist in the project become links.
-
-**Fixes**
-- With the sidebar collapsed, the panels no longer run past the bottom of the window.
+- **Links inside code open in the browser**: a web address Claude writes as code (`` `https://…` ``) is now clickable, like a plain link.
+- **Paths on your Mac open in Finder**: an absolute or `~/` path Claude mentions (a download, a log, a folder) shows in Finder when it exists. Folders open; files and apps are only selected, never opened or run. ⌘-click on a project file also shows it in Finder (a plain click still opens it in a tab).
 
 ## Install
 
