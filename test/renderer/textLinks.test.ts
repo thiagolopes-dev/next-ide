@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fileLinkTarget, parsePathRef } from '@renderer/agent/textLinks'
+import { externalUrl, fileLinkTarget, localPathRef, parsePathRef } from '@renderer/agent/textLinks'
 
 const ROOT = '/Users/me/proj'
 const INDEX = ['src/main/index.ts', 'src/renderer/src/panels/agent/AgentPanel.tsx', 'README.md', 'docs/a/util.ts', 'docs/b/util.ts', 'Makefile']
@@ -48,5 +48,21 @@ describe('fileLinkTarget', () => {
 
   it('leaves version numbers and identifiers alone', () => {
     for (const s of ['useState', 'v0.1.6', '1.5', 'obj.prop', 'index']) expect(fileLinkTarget(s, ROOT, INDEX), s).toBeNull()
+  })
+})
+
+describe('externalUrl / localPathRef', () => {
+  it('externalUrl takes http(s) addresses only', () => {
+    expect(externalUrl('https://vm-claudecode.tailc7b575.ts.net')).toBe('https://vm-claudecode.tailc7b575.ts.net')
+    expect(externalUrl(' http://localhost:4200/x?y=1 ')).toBe('http://localhost:4200/x?y=1')
+    for (const s of ['vm.ts.net', 'ftp://x', 'javascript:alert(1)', 'https://a b', 'file:///etc/hosts']) expect(externalUrl(s), s).toBeNull()
+  })
+
+  it('localPathRef takes absolute, ~/ and file:// paths, spaces included', () => {
+    expect(localPathRef('/Users/me/Downloads/x.png')).toEqual({ path: '/Users/me/Downloads/x.png' })
+    expect(localPathRef('~/Library/Application Support/app/log.txt:12')).toEqual({ path: '~/Library/Application Support/app/log.txt', line: 12 })
+    expect(localPathRef('/Users/me/proj/')).toEqual({ path: '/Users/me/proj' })
+    expect(localPathRef('file:///Users/me/a%20b.txt')).toEqual({ path: '/Users/me/a b.txt' })
+    for (const s of ['src/a.ts', '/', 'npm run dev', '/bin/sh | cat', 'https://x.dev/a', '~other/x']) expect(localPathRef(s), s).toBeNull()
   })
 })

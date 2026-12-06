@@ -11,6 +11,7 @@ import { forkPointBefore } from '../agent/rewind'
 import type { SessionStoreApi } from '../agent/sdk'
 import type { DictationManager } from '../dictation/DictationManager'
 import type { FilesService } from '../fs/FilesService'
+import { localPathKind, resolveLocalPath, revealAction } from '../fs/localPath'
 import type { GitService } from '../git/GitService'
 import type { PtyManager } from '../pty/PtyManager'
 import { parseCodeWorkspace } from '../store/codeWorkspace'
@@ -24,6 +25,8 @@ export type HandlerDeps = {
   readTextFile: (path: string) => Promise<string>
   /** Save dialog for a file the renderer made (a diagram export); resolves the chosen path or null. */
   saveAs: (defaultName: string, data: Buffer) => Promise<string | null>
+  /** Finder: open a folder / select an item in its folder (Electron shell). */
+  finder: { openFolder: (path: string) => Promise<string>; showItem: (path: string) => void }
   gitInfo: (cwd: string) => Promise<GitInfo>
   agents: Pick<AgentManager, 'create' | 'get' | 'close' | 'projectOf'>
   sessions: SessionStoreApi
@@ -67,6 +70,21 @@ export function buildHandlers(d: HandlerDeps): Handlers {
     'layout:get': async () => sanitizeLayout(await d.stores.layout.read()),
     'layout:save': (layout) => d.stores.layout.schedule(layout),
     'fs:pickFolder': () => d.pickFolders(),
+    'fs:pathKind': async (p) => {
+      const path = resolveLocalPath(p, homedir())
+      return path ? localPathKind(path) : null
+    },
+    'fs:reveal': async (p) => {
+      const path = resolveLocalPath(p, homedir())
+      const kind = path ? await localPathKind(path) : null
+      if (!path || !kind) return { ok: false as const, message: 'Arquivo não encontrado.' }
+      if (revealAction(path, kind) === 'show-item') d.finder.showItem(path)
+      else {
+        const error = await d.finder.openFolder(path)
+        if (error) return { ok: false as const, message: error }
+      }
+      return { ok: true as const, value: null }
+    },
     'fs:saveAs': async (defaultName, data, encoding) => {
       try {
         return { ok: true as const, value: await d.saveAs(basename(defaultName) || 'arquivo', Buffer.from(data, encoding)) }

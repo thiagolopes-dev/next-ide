@@ -70,3 +70,30 @@ export function fileLinkTarget(text: string, projectPath: string, index: string[
   const path = `${projectPath}/${rel}`
   return ref.line ? { path, line: ref.line } : { path }
 }
+
+/** A web address written as code (`https://…`): remark-gfm only links bare URLs in text, not inside code. */
+export function externalUrl(text: string): string | null {
+  const raw = text.trim()
+  return /^https?:\/\/[^\s<>"'`]+$/i.test(raw) && raw.length <= 2000 ? raw : null
+}
+
+/**
+ * An absolute or home-relative path on this Mac (`/Users/me/x.png`, `~/Downloads`, `file:///…`), with an
+ * optional `:line`. Spaces are allowed (Application Support…): whether it exists is checked before it links.
+ */
+export function localPathRef(text: string): FileTarget | null {
+  let raw = text.trim()
+  if (/^file:\/\//i.test(raw)) {
+    try {
+      raw = decodeURIComponent(new URL(raw).pathname)
+    } catch {
+      return null
+    }
+  }
+  if (!(raw.startsWith('/') || raw.startsWith('~/') || raw === '~') || raw.length > 1000 || /[\n\r\t<>|"`*?]/.test(raw)) return null
+  const m = LINE_SUFFIX.exec(raw)
+  const path = (m ? raw.slice(0, m.index) : raw).replace(/\/+$/, '') || '/'
+  if (path === '/') return null
+  const line = m ? Number(m[1] ?? m[2]) : 0
+  return line > 0 ? { path, line } : { path }
+}

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { openAgent } from './helpers'
 
@@ -22,5 +23,20 @@ test('caminhos de arquivo no texto da resposta abrem o arquivo; o resto fica tex
 
   await links.first().click()
   await expect(page.getByTestId('panel-tab').filter({ hasText: 'app.ts' })).toBeVisible()
+  await app.close()
+})
+
+test('URL entre crases abre no navegador; caminho do Mac fora do projeto vira link do Finder', async () => {
+  const { app, page } = await openAgent()
+  const outside = mkdtempSync(join(tmpdir(), 'fora do projeto-'))
+  writeFileSync(join(outside, 'relatório.txt'), 'x')
+  const input = page.getByRole('textbox', { name: 'Mensagem para o Claude' })
+  await input.fill(`link \`https://vm-claudecode.tailc7b575.ts.net\`, arquivo \`${join(outside, 'relatório.txt')}\`, pasta \`${outside}\` e \`/nao/existe.txt\``)
+  await input.press('Enter')
+  const reply = page.getByTestId('assistant-text').last()
+  await expect(reply).toContainText('Você disse')
+  await expect(reply.getByTestId('text-url-link')).toHaveAttribute('href', 'https://vm-claudecode.tailc7b575.ts.net')
+  await expect(reply.getByTestId('text-finder-link')).toHaveCount(2)
+  await expect(reply.locator('code', { hasText: '/nao/existe.txt' })).toBeVisible()
   await app.close()
 })

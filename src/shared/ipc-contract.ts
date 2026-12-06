@@ -29,6 +29,10 @@ export type InvokeMap = {
   'fs:pickFolder': { args: []; result: string[] }
   'fs:pickWorkspaceFile': { args: []; result: { name: string; paths: string[] } | null }
   /** Asks where to save (Save dialog) and writes `data` there; null = cancelled. base64 for binary files. */
+  /** Whether an absolute or ~/ path exists on this Mac, and what it is (a path the agent wrote in chat). */
+  'fs:pathKind': { args: [path: string]; result: 'file' | 'dir' | null }
+  /** Shows a local path in Finder: folders open, files (and app bundles) are selected in their folder. */
+  'fs:reveal': { args: [path: string]; result: Outcome<null> }
   'fs:saveAs': { args: [defaultName: string, data: string, encoding: 'utf8' | 'base64']; result: Outcome<string | null> }
   'git:info': { args: [projectPath: string]; result: GitInfo }
   'fs:list': { args: [projectPath: string, dir: string]; result: FsEntry[] }
@@ -115,6 +119,8 @@ export const INVOKE_CHANNELS = [
   'fs:pickFolder',
   'fs:pickWorkspaceFile',
   'fs:saveAs',
+  'fs:pathKind',
+  'fs:reveal',
   'git:info',
   'fs:list',
   'fs:read',
