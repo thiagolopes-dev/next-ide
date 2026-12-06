@@ -226,7 +226,7 @@ registerHandlers(
     pickWorkspaceFile,
     readTextFile: (p) => readFile(p, 'utf8'),
     saveAs,
-    finder: { openFolder: (p) => shell.openPath(p), showItem: (p) => shell.showItemInFolder(p) },
+    finder: { showItem: (p) => shell.showItemInFolder(p) },
     gitInfo,
     agents,
     sessions: {

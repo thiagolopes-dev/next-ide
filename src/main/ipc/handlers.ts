@@ -11,7 +11,7 @@ import { forkPointBefore } from '../agent/rewind'
 import type { SessionStoreApi } from '../agent/sdk'
 import type { DictationManager } from '../dictation/DictationManager'
 import type { FilesService } from '../fs/FilesService'
-import { localPathKind, resolveLocalPath, revealAction } from '../fs/localPath'
+import { localPathKind, resolveLocalPath } from '../fs/localPath'
 import type { GitService } from '../git/GitService'
 import type { PtyManager } from '../pty/PtyManager'
 import { parseCodeWorkspace } from '../store/codeWorkspace'
@@ -25,8 +25,8 @@ export type HandlerDeps = {
   readTextFile: (path: string) => Promise<string>
   /** Save dialog for a file the renderer made (a diagram export); resolves the chosen path or null. */
   saveAs: (defaultName: string, data: Buffer) => Promise<string | null>
-  /** Finder: open a folder / select an item in its folder (Electron shell). */
-  finder: { openFolder: (path: string) => Promise<string>; showItem: (path: string) => void }
+  /** Finder: select an item in its folder (Electron shell.showItemInFolder). */
+  finder: { showItem: (path: string) => void }
   gitInfo: (cwd: string) => Promise<GitInfo>
   agents: Pick<AgentManager, 'create' | 'get' | 'close' | 'projectOf'>
   sessions: SessionStoreApi
@@ -78,11 +78,9 @@ export function buildHandlers(d: HandlerDeps): Handlers {
       const path = resolveLocalPath(p, homedir())
       const kind = path ? await localPathKind(path) : null
       if (!path || !kind) return { ok: false as const, message: 'Arquivo não encontrado.' }
-      if (revealAction(path, kind) === 'show-item') d.finder.showItem(path)
-      else {
-        const error = await d.finder.openFolder(path)
-        if (error) return { ok: false as const, message: error }
-      }
+      // Reveal only, folders included: opening one through LaunchServices could launch a package (.app,
+      // or a symlink to one) instead of showing it.
+      d.finder.showItem(path)
       return { ok: true as const, value: null }
     },
     'fs:saveAs': async (defaultName, data, encoding) => {

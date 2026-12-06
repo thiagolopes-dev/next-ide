@@ -2,7 +2,7 @@
 
 **Agent chat**
 - **Links inside code open in the browser**: a web address Claude writes as code (`` `https://…` ``) is now clickable, like a plain link.
-- **Paths on your Mac open in Finder**: an absolute or `~/` path Claude mentions (a download, a log, a folder) shows in Finder when it exists. Folders open; files and apps are only selected, never opened or run. ⌘-click on a project file also shows it in Finder (a plain click still opens it in a tab).
+- **Paths on your Mac open in Finder**: an absolute or `~/` path Claude mentions (a download, a log, a folder) shows in Finder, selected in its folder, when it exists. Nothing is opened or run from the chat. ⌘-click on a project file also shows it in Finder (a plain click still opens it in a tab).
 
 ## Install
 

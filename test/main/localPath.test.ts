@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { localPathKind, resolveLocalPath, revealAction } from '../../src/main/fs/localPath'
+import { localPathKind, resolveLocalPath } from '../../src/main/fs/localPath'
 
 describe('localPath', () => {
   it('resolveLocalPath expands ~ and accepts only absolute paths', () => {
@@ -22,12 +22,5 @@ describe('localPath', () => {
     expect(await localPathKind(join(dir, 'a.txt'))).toBe('file')
     expect(await localPathKind(join(dir, 'sub'))).toBe('dir')
     expect(await localPathKind(join(dir, 'nope'))).toBeNull()
-  })
-
-  it('revealAction opens plain folders and only selects files and bundles', () => {
-    expect(revealAction('/Users/me/Downloads', 'dir')).toBe('open-folder')
-    expect(revealAction('/Applications/Foo.app', 'dir')).toBe('show-item')
-    expect(revealAction('/x/Thing.framework/', 'dir')).toBe('show-item')
-    expect(revealAction('/x/run.sh', 'file')).toBe('show-item')
   })
 })

@@ -25,7 +25,7 @@ function deps(over: Partial<HandlerDeps> = {}): HandlerDeps & { ptyCalls: unknow
     pickWorkspaceFile: async () => null,
     readTextFile: async () => '{}',
     saveAs: async (name) => `/saved/${name}`,
-    finder: { openFolder: async () => '', showItem: () => undefined },
+    finder: { showItem: () => undefined },
     gitInfo: async () => ({ branch: 'dev' }),
     agents: new AgentManager({ emit: (id, e) => agentEvents.push([id, e]), runtime: () => ({ queryFn: fakeQuery }) }),
     sessions: fakeSessions,
@@ -187,16 +187,16 @@ describe('buildHandlers', () => {
     expect(await failing['fs:saveAs']('a.png', '', 'base64')).toEqual({ ok: false, message: 'disco cheio' })
   })
 
-  it('fs:reveal opens folders, selects files, and refuses missing or relative paths', async () => {
+  it('fs:reveal only selects in Finder (folders too), and refuses missing or relative paths', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'reveal-'))
     writeFileSync(join(dir, 'a.txt'), 'x')
     const calls: string[] = []
-    const h = buildHandlers(deps({ finder: { openFolder: async (p) => (calls.push(`open ${p}`), ''), showItem: (p) => void calls.push(`show ${p}`) } }))
+    const h = buildHandlers(deps({ finder: { showItem: (p) => void calls.push(`show ${p}`) } }))
     expect(await h['fs:reveal'](dir)).toEqual({ ok: true, value: null })
     expect(await h['fs:reveal'](join(dir, 'a.txt'))).toEqual({ ok: true, value: null })
     expect(await h['fs:reveal'](join(dir, 'nope'))).toMatchObject({ ok: false })
     expect(await h['fs:reveal']('a.txt')).toMatchObject({ ok: false })
-    expect(calls).toEqual([`open ${dir}`, `show ${join(dir, 'a.txt')}`])
+    expect(calls).toEqual([`show ${dir}`, `show ${join(dir, 'a.txt')}`])
     expect(await h['fs:pathKind'](join(dir, 'a.txt'))).toBe('file')
     expect(await h['fs:pathKind']('relativo.txt')).toBeNull()
   })

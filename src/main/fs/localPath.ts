@@ -19,9 +19,3 @@ export async function localPathKind(path: string): Promise<PathKind | null> {
     return null
   }
 }
-
-// Folders macOS treats as one item: opening one would launch or install it, so it is only revealed.
-const BUNDLE = /\.(app|bundle|framework|pkg|mpkg|plugin|kext|prefpane|appex|xpc|workflow|action)\/?$/i
-
-/** Plain folders open in Finder; files and bundles are selected in their folder, never opened or run. */
-export const revealAction = (path: string, kind: PathKind): 'open-folder' | 'show-item' => (kind === 'dir' && !BUNDLE.test(path) ? 'open-folder' : 'show-item')

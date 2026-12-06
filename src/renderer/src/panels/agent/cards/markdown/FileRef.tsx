@@ -102,7 +102,7 @@ export function InlineCode({ children }: { children?: ReactNode }) {
       <button
         type="button"
         data-testid="text-finder-link"
-        title={kind === 'dir' ? 'Abrir a pasta no Finder' : 'Mostrar no Finder'}
+        title="Mostrar no Finder"
         className="cursor-pointer align-baseline"
         onClick={(e) => {
           stop(e)
