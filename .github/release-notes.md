@@ -1,4 +1,4 @@
-## What's new in 0.1.8
+## What's new in 0.1.9
 
 **Agent chat**
 - **Links inside code open in the browser**: a web address Claude writes as code (`` `https://…` ``) is now clickable, like a plain link.
