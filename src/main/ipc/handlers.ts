@@ -6,6 +6,7 @@ import type { Handlers } from '@shared/ipc-contract'
 import { sanitizeLayout } from '@shared/layout'
 import { DEFAULT_SETTINGS, isEffortLevel, migrateSettings, sanitizeSegments, type GitInfo, type Workspace } from '@shared/models'
 import type { AgentManager } from '../agent/AgentManager'
+import type { ClaudeAuth } from '../auth/claudeAuth'
 import { historyToEvents } from '../agent/normalize'
 import { forkPointBefore } from '../agent/rewind'
 import type { SessionStoreApi } from '../agent/sdk'
@@ -40,6 +41,7 @@ export type HandlerDeps = {
   windowTransparency: () => number
   windowBlur: () => number
   dictation: Pick<DictationManager, 'start' | 'stop'>
+  auth: ClaudeAuth
 }
 
 const failed = (err: unknown) => ({ ok: false as const, message: err instanceof Error ? err.message : String(err) })
@@ -283,5 +285,13 @@ export function buildHandlers(d: HandlerDeps): Handlers {
     'dictation:start': (panelId) => d.dictation.start(panelId),
     'dictation:stop': (panelId) => d.dictation.stop(panelId),
     'statusline:run': (input) => d.runStatusLine(input),
+    'auth:status': async () => {
+      await d.agentReady()
+      return d.auth.status()
+    },
+    'auth:login': async () => {
+      await d.agentReady()
+      return d.auth.login()
+    },
   }
 }

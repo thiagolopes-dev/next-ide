@@ -3,12 +3,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AgentEvent, ImageAttachment } from '@shared/agent'
 import { isEffortLevel, type AgentPanelParams, type EffortLevel, type PermissionMode } from '@shared/models'
 import { nextMode, parseMode } from '../../agent/permissions'
+import { relogin } from '../../agent/relogin'
 import { restartSession } from '../../agent/restartSession'
 import { rewindTargets, runRewind, type RewindMode, type RewindTarget } from '../../agent/rewind'
 import type { LocalCommand } from '../../agent/slash'
 import { useDock } from '../../dock/dockStore'
 import { panelTitle } from '../../dock/panelOptions'
 import { currentAgentParams, replacePanelParams, selectChat, useAgents } from '../../stores/agentStore'
+import { FRESH_LOGIN_MS, useAuth } from '../../stores/authStore'
 import { useSessions } from '../../stores/sessionsStore'
 import { rememberProjectDefault } from '../../stores/settingsStore'
 import { AgentPanelContext } from './agentPanelContext'
@@ -145,12 +147,35 @@ export function AgentPanel({ api, params }: IDockviewPanelProps<AgentPanelParams
     }
   }
 
-  // Stable object for the (memoized) chat cards; the ref always points at the latest closure.
+  // "Entrar de novo" on an authentication error; the ref blocks a second click while one runs.
+  const reloggingRef = useRef(false)
+  const runRelogin = () => {
+    if (reloggingRef.current) return
+    reloggingRef.current = true
+    void relogin(panelId, params, {
+      invoke: window.api.invoke,
+      login: () => useAuth.getState().login(),
+      freshLogin: () => Date.now() - useAuth.getState().lastLoginAt < FRESH_LOGIN_MS,
+      getChat: (id) => selectChat(id)(useAgents.getState()),
+      currentParams: currentAgentParams,
+      replaceParams: replacePanelParams,
+      apply: (id, event) => useAgents.getState().apply(id, event),
+      setSessionState: (id, state) => useSessions.getState().setState(id, state),
+      notify: (text) => useAgents.getState().setNotice(panelId, text === null ? null : { text, command: '' }),
+      send,
+    }).finally(() => {
+      reloggingRef.current = false
+    })
+  }
+
+  // Stable object for the (memoized) chat cards; the refs always point at the latest closures.
   const newSessionRef = useRef<() => void>(() => undefined)
+  const loginRef = useRef<() => void>(() => undefined)
   useEffect(() => {
     newSessionRef.current = () => void restart(base()).catch(fail)
+    loginRef.current = runRelogin
   })
-  const actions = useMemo<ChatActions>(() => ({ newSession: () => newSessionRef.current() }), [])
+  const actions = useMemo<ChatActions>(() => ({ newSession: () => newSessionRef.current(), login: () => loginRef.current() }), [])
   const panelCtx = useMemo(() => ({ projectPath: params.projectPath }), [params.projectPath])
 
   const notify = (message: string) => useAgents.getState().setNotice(panelId, { text: message, command: '' })

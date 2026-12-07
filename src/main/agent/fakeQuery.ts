@@ -26,6 +26,12 @@ const resultOf = (turn: number, model: string, prompt: AsyncIterable<UserMessage
   queued_turn_count: queuedSends(prompt),
 })
 
+// "login expirado" fails once per app run like an expired subscription login; after "Entrar de novo"
+// the resent prompt goes through.
+let authFailed = false
+const AUTH_ERROR =
+  'Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs'
+
 /** Scripted stand-in for the SDK used by E2E (NEXT_IDE_FAKE_AGENT=1). No network, no subprocess. */
 export const fakeQuery: QueryFn = ({ prompt, options }) => {
   const out = new AsyncQueue<unknown>()
@@ -51,6 +57,11 @@ export const fakeQuery: QueryFn = ({ prompt, options }) => {
       turn++
       const text = textOf(msg)
       const id = `fake_msg_${turn}`
+      if (text.includes('login expirado') && !authFailed) {
+        authFailed = true
+        out.push({ ...(resultOf(turn, model, prompt) as object), subtype: 'success', is_error: true, result: AUTH_ERROR })
+        continue
+      }
       if (text.includes('release')) {
         await options.canUseTool('Bash', { command: 'git push origin main --follow-tags', description: 'Push the v1.4.0 release tag' }, {
           signal: new AbortController().signal,

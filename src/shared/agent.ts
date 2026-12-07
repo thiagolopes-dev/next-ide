@@ -47,8 +47,14 @@ export type PermissionDecision = 'allow' | 'allow-always' | 'deny'
  */
 export type RemoteControl = { status: 'connecting' | 'connected' | 'failed'; url?: string; detail?: string }
 
-/** Recovery the chat can offer next to an error ('new-session': start a fresh session in the panel). */
-export type ErrorAction = 'new-session'
+/**
+ * Recovery the chat can offer next to an error ('new-session': start a fresh session in the panel;
+ * 'login': sign in to Claude again, then reconnect and resend the last prompt).
+ */
+export type ErrorAction = 'new-session' | 'login'
+
+/** `claude auth status`, as far as next-ide uses it (expiresAt: epoch ms of the subscription login's hard limit). */
+export type AuthStatus = { loggedIn: boolean; expiresAt?: number; method?: string }
 
 export type AgentEvent =
   | { kind: 'status'; state: SessionState }

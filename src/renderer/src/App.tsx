@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { subscribeAgentEvents } from './stores/agentStore'
+import { watchAuth } from './stores/authStore'
 import { subscribeDictationEvents } from './stores/dictationStore'
 import { subscribeFileEvents } from './stores/filesStore'
 import { clampTransparency } from '@shared/models'
@@ -26,6 +27,7 @@ export function App() {
   useEffect(() => subscribeAgentEvents(), [])
   useEffect(() => subscribeDictationEvents(), [])
   useEffect(() => subscribeFileEvents(), [])
+  useEffect(() => watchAuth(), [])
   useEffect(() => void useSettings.getState().load(), [])
   // Adopt the saved width once the settings arrive (and whenever another panel changes it).
   useEffect(() => {

@@ -7,6 +7,7 @@ import type { EventChannel, EventMap } from '@shared/ipc-contract'
 import { clampBlur, clampTransparency, type Settings } from '@shared/models'
 import { projectPaths } from '@shared/workspaces'
 import { AgentManager } from './agent/AgentManager'
+import { createClaudeAuth, spawnCli, type ClaudeAuth } from './auth/claudeAuth'
 import type { QueryFn } from './agent/AgentSession'
 import { fakeQuery, fakeSessions } from './agent/fakeQuery'
 import { AgentNotifier } from './agent/notifications'
@@ -98,6 +99,16 @@ const agentReady: Promise<void> = (async () => {
   sdk = await loadSdk()
 })()
 agentReady.catch((err) => console.error('[next-ide] failed to prepare Claude Agent SDK', err))
+
+// The agents' CLI login (claude.ai subscriptions hit a hard time limit and must sign in again).
+const claudeAuth: ClaudeAuth = FAKE_AGENT
+  ? { status: async () => ({ loggedIn: true }), login: async () => ({ ok: true, value: null }) }
+  : createClaudeAuth(
+      spawnCli(
+        () => claudePath ?? 'claude',
+        () => shellEnv(process.env),
+      ),
+    )
 
 const requireSdk = (): Sdk => {
   if (!sdk) throw new Error('O SDK do Claude ainda não carregou.')
@@ -246,6 +257,7 @@ registerHandlers(
     windowTransparency: () => windowTransparency,
     windowBlur: () => windowBlur,
     dictation,
+    auth: claudeAuth,
   }),
 )
 

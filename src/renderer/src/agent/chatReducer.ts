@@ -61,6 +61,16 @@ const replaceAt = (s: ChatState, index: number, item: ChatItem): ChatState => {
  */
 export const isMissingConversationError = (message: string): boolean => /no conversation found/i.test(message)
 
+/**
+ * Claude Code's wording when its login can't be used ("Failed to authenticate: this login reached its
+ * time limit…", "OAuth token has expired…", "Not logged in · Please run /login").
+ */
+export const isAuthError = (message: string): boolean =>
+  /failed to authenticate|please run \/login|claude auth login|oauth token (has expired|revoked)|not logged in/i.test(message)
+
+const inferAction = (message: string): ErrorAction | undefined =>
+  isMissingConversationError(message) ? 'new-session' : isAuthError(message) ? 'login' : undefined
+
 const withoutSuggestion = (s: ChatState): ChatState => {
   if (s.suggestion === undefined) return s
   const { suggestion: _drop, ...rest } = s
@@ -158,7 +168,7 @@ export function reduceChat(s: ChatState, e: AgentEvent): ChatState {
       // Account-wide, not per chat: kept in the agents store (see handleAgentEvent).
       return s
     case 'error': {
-      const action = e.action ?? (isMissingConversationError(e.message) ? 'new-session' : undefined)
+      const action = e.action ?? inferAction(e.message)
       return push(s, { type: 'error', id: `err-${s.items.length}`, message: e.message, ...(action ? { action } : {}) })
     }
     case 'task-started':

@@ -57,6 +57,7 @@ function deps(over: Partial<HandlerDeps> = {}): HandlerDeps & { ptyCalls: unknow
       },
       stop: (id) => void dictationCalls.push(`stop:${id}`),
     },
+    auth: { status: async () => ({ loggedIn: true }), login: async () => ({ ok: true, value: null }) },
     dictationCalls,
     ptyCalls,
     agentEvents,

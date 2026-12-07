@@ -45,7 +45,11 @@ function ChatItemViewImpl({ item, descendants, panelId }: Props) {
       return <ToolCard item={item} descendants={descendants} panelId={panelId} />
     case 'error':
       return (
-        <ErrorCard message={item.message} {...(item.action === 'new-session' ? { action: { label: 'Nova sessão', onAction: actions.newSession } } : {})} />
+        <ErrorCard
+          message={item.message}
+          {...(item.action === 'new-session' ? { action: { label: 'Nova sessão', onAction: actions.newSession } } : {})}
+          {...(item.action === 'login' ? { action: { label: 'Entrar de novo', onAction: actions.login } } : {})}
+        />
       )
     case 'permission':
       // Questions get their own card; one too malformed to show falls back to allow/deny.

@@ -133,6 +133,16 @@ describe('reduceChat', () => {
       { type: 'error', id: 'err-2', message: 'boom' },
     ])
   })
+
+  it('offers a login on authentication errors', () => {
+    const messages = [
+      'Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again',
+      'OAuth token has expired. Please obtain a new token or refresh your existing token.',
+      'Not logged in · Please run /login',
+    ]
+    const s = reduceAll(messages.map((message) => ({ kind: 'error' as const, message })))
+    expect(s.items.map((it) => (it.type === 'error' ? it.action : null))).toEqual(['login', 'login', 'login'])
+  })
 })
 
 describe('tasks', () => {

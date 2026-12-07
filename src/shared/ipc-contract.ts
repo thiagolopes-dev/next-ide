@@ -1,6 +1,7 @@
 import type {
   AgentEvent,
   AgentInfo,
+  AuthStatus,
   CommandOption,
   ContextUsage,
   ImageAttachment,
@@ -86,6 +87,10 @@ export type InvokeMap = {
   'dictation:start': { args: [panelId: string]; result: Outcome<null> }
   'dictation:stop': { args: [panelId: string]; result: void }
   'statusline:run': { args: [input: StatusLineInput]; result: string | null }
+  /** `claude auth status` of the CLI the agents run. */
+  'auth:status': { args: []; result: AuthStatus }
+  /** `claude auth login`: opens the browser; resolves when the user finished signing in (or it failed). */
+  'auth:login': { args: []; result: Outcome<null> }
 }
 
 export type EventMap = {
@@ -171,6 +176,8 @@ export const INVOKE_CHANNELS = [
   'dictation:start',
   'dictation:stop',
   'statusline:run',
+  'auth:status',
+  'auth:login',
 ] as const satisfies readonly InvokeChannel[]
 
 export const EVENT_CHANNELS = ['pty:data', 'pty:exit', 'agent:event', 'agent:focus', 'fs:changed', 'git:changed', 'dictation:event', 'window:transparency'] as const satisfies readonly EventChannel[]
