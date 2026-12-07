@@ -1,8 +1,8 @@
-## What's new in 0.1.9
+## What's new in 0.1.10
 
-**Agent chat**
-- **Links inside code open in the browser**: a web address Claude writes as code (`` `https://…` ``) is now clickable, like a plain link.
-- **Paths on your Mac open in Finder**: an absolute or `~/` path Claude mentions (a download, a log, a folder) shows in Finder, selected in its folder, when it exists. Nothing is opened or run from the chat. ⌘-click on a project file also shows it in Finder (a plain click still opens it in a tab).
+**Claude login**
+- **Sign in again in one click**: when Claude's login expires ("Failed to authenticate: this login reached its time limit"), the error in the chat has an **Entrar de novo** button. It opens the browser to sign in, then reconnects the chat on the same session and resends the message that failed. With several chats hit at once, the browser opens only once.
+- **Warning before it expires**: the sidebar shows when the login expires in 3 days or less, with a button to sign in again ahead of time.
 
 ## Install
 
