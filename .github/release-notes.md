@@ -1,8 +1,7 @@
-## What's new in 0.1.11
+## What's new in 0.1.12
 
-**Spelling in Portuguese**
-- **Suggestions while you type**: misspelled words in the message box get a bar right above it with the fix (`nao` → **não**, `parametros` → **parâmetros**). Click a suggestion to swap the word, or **Corrigir tudo** to fix them all. `+` adds a word to your dictionary, `×` ignores it. It uses the Mac's own spell checker, so nothing is downloaded or sent anywhere. Project names and code (`nx-ui`, `iaAgent`, paths, `@mentions`, text in backticks) and English terms like `deploy` are left alone.
-- **Right-click menu**: right-click a word underlined in red in any text field for the spelling suggestions and "add to dictionary", plus cut, copy, paste and select all.
+**Chat**
+- **No more sideways scrollbar**: long URLs, file paths and inline code now wrap inside the chat column instead of pushing it wider. Wide code blocks and tables still scroll inside their own card.
 
 ## Install
 
