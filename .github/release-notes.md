@@ -1,8 +1,8 @@
-## What's new in 0.1.10
+## What's new in 0.1.11
 
-**Claude login**
-- **Sign in again in one click**: when Claude's login expires ("Failed to authenticate: this login reached its time limit"), the error in the chat has an **Entrar de novo** button. It opens the browser to sign in, then reconnects the chat on the same session and resends the message that failed. With several chats hit at once, the browser opens only once.
-- **Warning before it expires**: the sidebar shows when the login expires in 3 days or less, with a button to sign in again ahead of time.
+**Spelling in Portuguese**
+- **Suggestions while you type**: misspelled words in the message box get a bar right above it with the fix (`nao` → **não**, `parametros` → **parâmetros**). Click a suggestion to swap the word, or **Corrigir tudo** to fix them all. `+` adds a word to your dictionary, `×` ignores it. It uses the Mac's own spell checker, so nothing is downloaded or sent anywhere. Project names and code (`nx-ui`, `iaAgent`, paths, `@mentions`, text in backticks) and English terms like `deploy` are left alone.
+- **Right-click menu**: right-click a word underlined in red in any text field for the spelling suggestions and "add to dictionary", plus cut, copy, paste and select all.
 
 ## Install
 
