@@ -19,14 +19,15 @@ export function ChatView({ items, panelId, running }: { items: ChatItem[]; panel
     <div
       ref={ref}
       data-testid="chat-view"
-      className="flex-1 overflow-y-auto px-4 py-3"
+      className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-3"
       onScroll={() => {
         const el = ref.current
         if (el) stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40
       }}
     >
       {/* Reading column like Claude Desktop: long lines and wide tables are hard to follow in a wide panel. */}
-      <div className="mx-auto max-w-3xl space-y-3">
+      {/* Long URLs, paths and inline code break instead of widening the column (wide code and tables scroll inside their card). */}
+      <div className="mx-auto max-w-3xl min-w-0 space-y-3 [overflow-wrap:anywhere]">
         {topLevel.length === 0 && <div className="pt-10 text-center text-sm text-neutral-600">Pergunte algo ao Claude sobre este projeto.</div>}
         <ChatRows items={topLevel} descendantsOf={(tool) => descendants.get(tool.id)} panelId={panelId} />
         {running && (
