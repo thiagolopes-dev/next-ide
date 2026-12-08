@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Notification, shell, type MessageBoxSyncOptions } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, Notification, session, shell, type MessageBoxSyncOptions } from 'electron'
 import { spawn } from 'node:child_process'
 import { existsSync, watch } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
@@ -11,6 +11,7 @@ import { createClaudeAuth, spawnCli, type ClaudeAuth } from './auth/claudeAuth'
 import type { QueryFn } from './agent/AgentSession'
 import { fakeQuery, fakeSessions } from './agent/fakeQuery'
 import { AgentNotifier } from './agent/notifications'
+import { contextMenuTemplate } from './contextMenu'
 import { loadSdk, type SessionStoreApi } from './agent/sdk'
 import { DictationManager } from './dictation/DictationManager'
 import { loginShellPath, mergePath, resolveClaudePath } from './env/loginShell'
@@ -26,6 +27,7 @@ import { isAllowedNavigation } from './navigation'
 import { PtyManager } from './pty/PtyManager'
 import { createQuitGuard } from './quitGuard'
 import { shellEnv } from './pty/shellEnv'
+import { SpellService } from './spell/SpellService'
 import { spawnShell } from './pty/spawnShell'
 import { setWindowBlur } from './windowBlur'
 import { runStatusLine } from './statusline/runStatusLine'
@@ -178,11 +180,19 @@ const agents = new AgentManager({
   }),
 })
 
-// Swift helper built by scripts/build-dictation.mjs; E2E swaps in a Node fake with the same protocol.
+/**
+ * A Swift helper from scripts/build-native.mjs: next to app.asar once packaged, in resources/bin in dev.
+ * Probed rather than keyed on app.isPackaged: the dev Electron.app is renamed (scripts/brand-electron.mjs),
+ * and a renamed bundle reports isPackaged = true.
+ */
+function nativeBin(name: string): string {
+  const shipped = join(process.resourcesPath, 'bin', name)
+  return existsSync(shipped) ? shipped : join(app.getAppPath(), 'resources', 'bin', name)
+}
+
+// Swift helper built by scripts/build-native.mjs; E2E swaps in a Node fake with the same protocol.
 const FAKE_DICTATION = process.env.NEXT_IDE_E2E_FAKE_DICTATION
-const dictationBin = app.isPackaged
-  ? join(process.resourcesPath, 'bin', 'next-ide-dictation')
-  : join(app.getAppPath(), 'resources', 'bin', 'next-ide-dictation')
+const dictationBin = nativeBin('next-ide-dictation')
 const dictation = new DictationManager({
   exists: () => Boolean(FAKE_DICTATION) || existsSync(dictationBin),
   spawn: () =>
@@ -194,6 +204,18 @@ const dictation = new DictationManager({
       : spawn(dictationBin, ['--locale', 'pt-BR'], { stdio: ['ignore', 'pipe', 'inherit'] }),
   emit: (panelId, event) => send('dictation:event', panelId, event),
 })
+
+// Swift helper (macOS spell checker, Portuguese first) behind the composer's spelling suggestions.
+// Missing binary (not macOS, no swiftc at build time) just means no suggestions.
+const spellBin = nativeBin('next-ide-spell')
+const spell = new SpellService({
+  exists: () => existsSync(spellBin),
+  spawn: () => spawn(spellBin, ['--locale', 'pt_BR'], { stdio: ['pipe', 'pipe', 'inherit'] }),
+})
+const learnWord = (word: string) => {
+  spell.learn(word)
+  session.defaultSession.addWordToSpellCheckerDictionary(word)
+}
 
 async function pickFolders(): Promise<string[]> {
   const fake = process.env.NEXT_IDE_E2E_PICK_FOLDER
@@ -257,6 +279,7 @@ registerHandlers(
     windowTransparency: () => windowTransparency,
     windowBlur: () => windowBlur,
     dictation,
+    spell: { check: (words) => spell.check(words), learn: learnWord },
     auth: claudeAuth,
   }),
 )
@@ -305,6 +328,13 @@ function createWindow(): BrowserWindow {
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) void shell.openExternal(url)
     return { action: 'deny' }
+  })
+  win.webContents.on('context-menu', (_event, params) => {
+    const template = contextMenuTemplate(params, {
+      replace: (word) => win.webContents.replaceMisspelling(word),
+      learn: learnWord,
+    })
+    if (template.length) Menu.buildFromTemplate(template).popup({ window: win })
   })
   win.webContents.on('will-navigate', (event, url) => {
     if (!isAllowedNavigation(url, win.webContents.getURL())) event.preventDefault()
@@ -394,6 +424,11 @@ app.on('before-quit', (event) => {
     dictation.stopAll()
   } catch (err) {
     console.error('[next-ide] stopping dictation failed', err)
+  }
+  try {
+    spell.dispose()
+  } catch (err) {
+    console.error('[next-ide] stopping spell helper failed', err)
   }
   try {
     watchers.closeAll()

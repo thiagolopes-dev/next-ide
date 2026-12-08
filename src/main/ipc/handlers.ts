@@ -41,8 +41,13 @@ export type HandlerDeps = {
   windowTransparency: () => number
   windowBlur: () => number
   dictation: Pick<DictationManager, 'start' | 'stop'>
+  spell: { check: (words: string[]) => Promise<Record<string, string[]>>; learn: (word: string) => void }
   auth: ClaudeAuth
 }
+
+const MAX_SPELL_WORDS = 300
+/** One word of letters (any script, accents included), as the renderer's tokenizer produces. */
+const isSpellWord = (w: unknown): w is string => typeof w === 'string' && w.length <= 40 && /^\p{L}+$/u.test(w)
 
 const failed = (err: unknown) => ({ ok: false as const, message: err instanceof Error ? err.message : String(err) })
 const cleanTitle = (title: string): string => title.replace(/\s*[\r\n]+\s*/g, ' ').trim()
@@ -284,6 +289,14 @@ export function buildHandlers(d: HandlerDeps): Handlers {
     },
     'dictation:start': (panelId) => d.dictation.start(panelId),
     'dictation:stop': (panelId) => d.dictation.stop(panelId),
+    'spell:check': (words) => {
+      if (!Array.isArray(words)) return {}
+      const valid = words.filter(isSpellWord).slice(0, MAX_SPELL_WORDS)
+      return valid.length ? d.spell.check(valid) : {}
+    },
+    'spell:learn': (word) => {
+      if (isSpellWord(word)) d.spell.learn(word)
+    },
     'statusline:run': (input) => d.runStatusLine(input),
     'auth:status': async () => {
       await d.agentReady()

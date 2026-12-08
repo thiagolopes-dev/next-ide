@@ -86,6 +86,10 @@ export type InvokeMap = {
   'agent:close': { args: [panelId: string]; result: void }
   'dictation:start': { args: [panelId: string]; result: Outcome<null> }
   'dictation:stop': { args: [panelId: string]; result: void }
+  /** Misspelled words among `words` → the spell checker's guesses (empty when none). Correct words are left out. */
+  'spell:check': { args: [words: string[]]; result: Record<string, string[]> }
+  /** Adds a word to the user's dictionary, so it is never flagged again. */
+  'spell:learn': { args: [word: string]; result: void }
   'statusline:run': { args: [input: StatusLineInput]; result: string | null }
   /** `claude auth status` of the CLI the agents run. */
   'auth:status': { args: []; result: AuthStatus }
@@ -175,6 +179,8 @@ export const INVOKE_CHANNELS = [
   'agent:close',
   'dictation:start',
   'dictation:stop',
+  'spell:check',
+  'spell:learn',
   'statusline:run',
   'auth:status',
   'auth:login',

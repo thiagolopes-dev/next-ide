@@ -140,7 +140,7 @@ describe('DictationManager', () => {
 
   it('reports a missing helper binary without spawning', () => {
     const { mgr, children } = setup({ exists: false })
-    expect(mgr.start('p1')).toEqual({ ok: false, message: 'Helper de ditado não encontrado (rode npm run build:dictation).' })
+    expect(mgr.start('p1')).toEqual({ ok: false, message: 'Helper de ditado não encontrado (rode npm run build:native).' })
     expect(children).toHaveLength(0)
   })
 

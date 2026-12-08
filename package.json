@@ -12,18 +12,18 @@
   },
   "main": "./out/main/index.js",
   "scripts": {
-    "dev": "npm run build:dictation && electron-vite dev",
-    "build": "npm run build:dictation && electron-vite build",
-    "build:dictation": "node scripts/build-dictation.mjs",
+    "dev": "npm run build:native && electron-vite dev",
+    "build": "npm run build:native && electron-vite build",
+    "build:native": "node scripts/build-native.mjs",
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:e2e": "electron-vite build && playwright test",
     "postinstall": "chmod +x node_modules/node-pty/prebuilds/darwin-*/spawn-helper 2>/dev/null || true; node scripts/brand-electron.mjs || true",
     "brand": "node scripts/brand-electron.mjs",
-    "package": "npm run build:dictation && node scripts/fetch-koffi-x64.mjs && electron-vite build && electron-builder --dir",
+    "package": "npm run build:native && node scripts/fetch-koffi-x64.mjs && electron-vite build && electron-builder --dir",
     "app": "open dist/mac-arm64/next-ide.app",
-    "dist": "npm run build:dictation && node scripts/fetch-koffi-x64.mjs && electron-vite build && electron-builder",
+    "dist": "npm run build:native && node scripts/fetch-koffi-x64.mjs && electron-vite build && electron-builder",
     "screenshots": "electron-vite build && playwright test -c scripts/screenshots/playwright.config.ts"
   },
   "dependencies": {

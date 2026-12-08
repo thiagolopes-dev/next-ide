@@ -35,7 +35,7 @@ export class DictationManager {
   start(panelId: string): Outcome<null> {
     if (this.active?.panelId === panelId) return { ok: true, value: null }
     if (this.active) this.stop(this.active.panelId)
-    if (!this.deps.exists()) return { ok: false, message: 'Helper de ditado não encontrado (rode npm run build:dictation).' }
+    if (!this.deps.exists()) return { ok: false, message: 'Helper de ditado não encontrado (rode npm run build:native).' }
     let child: ChildLike
     try {
       child = this.deps.spawn()

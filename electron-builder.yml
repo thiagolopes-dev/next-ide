@@ -13,7 +13,7 @@ asarUnpack:
   # koffi (window blur) loads a native binary too.
   - '**/node_modules/koffi/**'
   - '**/node_modules/@koromix/**'
-# Swift dictation helper (built by scripts/build-dictation.mjs), shipped next to app.asar.
+# Swift helpers (dictation, spelling; built by scripts/build-native.mjs), shipped next to app.asar.
 extraResources:
   - from: resources/bin
     to: bin

@@ -5,6 +5,7 @@ import type { ChatState } from '../../agent/chatReducer'
 import { composerKeyAction, isBackgroundKey, isDoubleEscape } from '../../agent/composerKeys'
 import { fileMention, insertMentions, splitFiles } from '../../agent/attachments'
 import { canSend, readImage, validateImage } from '../../agent/images'
+import { applyFix } from '../../agent/spelling'
 import { argItems, argQuery, classifySlash, filterCommands, mergeCommands, slashQuery, type LocalCommand, type SlashItem } from '../../agent/slash'
 import { useDock } from '../../dock/dockStore'
 import { useAgents } from '../../stores/agentStore'
@@ -16,6 +17,7 @@ import { MentionMenu } from './MentionMenu'
 import { ModeIndicator } from './ModeIndicator'
 import { RemoteControlButton } from './RemoteControlButton'
 import { SlashMenu } from './SlashMenu'
+import { SpellBar, useSpelling } from './SpellBar'
 
 const IS_MAC = /Mac/.test(navigator.userAgent)
 const ICON_BUTTON =
@@ -290,6 +292,18 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
   }
   const submitRef = useRef(submit)
   submitRef.current = submit
+  const spelling = useSpelling(text, caret, !dictating)
+  /** Applies spelling fixes to the live draft (store, not this render's copy) and keeps the caret in place. */
+  const fixSpelling = (fixes: Array<[word: string, replacement: string]>) => {
+    let next = { text: useAgents.getState().drafts[panelId] ?? '', caret: textarea.current?.selectionStart ?? caret }
+    for (const [word, replacement] of fixes) next = applyFix(next.text, next.caret, word, replacement)
+    setText(next.text)
+    setCaret(next.caret)
+    requestAnimationFrame(() => {
+      textarea.current?.focus()
+      textarea.current?.setSelectionRange(next.caret, next.caret)
+    })
+  }
   // Ghost text like the CLI's: only over an empty, idle composer (attached images would ride along).
   const suggestion = text === '' && images.length === 0 && !busy && !blocked && !dictating ? chat.suggestion : undefined
   const interrupt = () => void window.api.invoke('agent:interrupt', panelId).catch((err) => console.error('[next-ide] interrupt failed', err))
@@ -329,6 +343,13 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
           )}
         </div>
       )}
+      <SpellBar
+        issues={spelling.issues}
+        onFix={(word, replacement) => fixSpelling([[word, replacement]])}
+        onFixAll={() => fixSpelling(spelling.issues.map((i) => [i.word, i.guesses[0]!]))}
+        onIgnore={spelling.ignore}
+        onLearn={spelling.learn}
+      />
       {images.length > 0 && (
         <div className="mb-1 flex flex-wrap gap-2">
           {images.map((img, i) => (

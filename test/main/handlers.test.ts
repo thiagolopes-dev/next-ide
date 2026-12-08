@@ -57,6 +57,7 @@ function deps(over: Partial<HandlerDeps> = {}): HandlerDeps & { ptyCalls: unknow
       },
       stop: (id) => void dictationCalls.push(`stop:${id}`),
     },
+    spell: { check: async () => ({}), learn: () => undefined },
     auth: { status: async () => ({ loggedIn: true }), login: async () => ({ ok: true, value: null }) },
     dictationCalls,
     ptyCalls,
@@ -427,5 +428,25 @@ describe('buildHandlers (dictation)', () => {
     const d = deps()
     await buildHandlers(d)['agent:close']('p1')
     expect(d.dictationCalls).toEqual(['stop:p1'])
+  })
+})
+
+describe('buildHandlers (spell)', () => {
+  it('passes only plain words on, and skips the call when none is left', async () => {
+    const asked: string[][] = []
+    const h = buildHandlers(deps({ spell: { check: async (w) => (asked.push(w), { nao: ['não'] }), learn: () => undefined } }))
+    expect(await h['spell:check'](['nao', 'nx-ui', '', 'a'.repeat(41), 42 as unknown as string, 'também'])).toEqual({ nao: ['não'] })
+    expect(asked).toEqual([['nao', 'também']])
+    expect(await h['spell:check'](['../etc'])).toEqual({})
+    expect(await h['spell:check']('nao' as unknown as string[])).toEqual({})
+    expect(asked).toHaveLength(1)
+  })
+
+  it('learns only a plain word', async () => {
+    const learned: string[] = []
+    const h = buildHandlers(deps({ spell: { check: async () => ({}), learn: (w) => void learned.push(w) } }))
+    await h['spell:learn']('papersystem')
+    await h['spell:learn']('rm -rf')
+    expect(learned).toEqual(['papersystem'])
   })
 })
