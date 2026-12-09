@@ -1,7 +1,16 @@
-## What's new in 0.1.12
+## What's new in 0.1.13
+
+**New chat from anywhere**
+- **"+" in the message box**: opens a project picker like Claude Desktop's: search, your recent projects first, then every workspace. Pick one and a new Claude chat opens there. "New conversation in this project" sits on top.
+
+**Sidebar**
+- **Collapsed sidebar is now an icon rail**: instead of disappearing, it keeps a "+" for a new chat and one icon per open session, with the project's short name under it. Hover shows the project, the chat title and its state. The collapsed/expanded choice is remembered.
+- **Full project name on hover**: long project names cut with "…" show the whole name, branch and path in a tooltip.
 
 **Chat**
-- **No more sideways scrollbar**: long URLs, file paths and inline code now wrap inside the chat column instead of pushing it wider. Wide code blocks and tables still scroll inside their own card.
+- **Dictation button** moved to the top-right of the message box.
+- **No blue outline** around the conversation after clicking it.
+- **Question badges** in answered questions no longer break into stacked letters.
 
 ## Install
 
