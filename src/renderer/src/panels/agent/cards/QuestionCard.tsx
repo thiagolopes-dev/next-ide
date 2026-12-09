@@ -8,7 +8,14 @@ const EMPTY: QuestionPick = { labels: [], other: '' }
 /** Small uppercase chip with the question's short header ("Banco", "Abordagem"). */
 function HeaderChip({ text }: { text: string }) {
   if (!text) return null
-  return <span className="rounded-full bg-[#d97757]/15 px-2 py-0.5 text-[10.5px] font-medium tracking-wide text-[#eba184] uppercase">{text}</span>
+  return (
+    <span
+      title={text}
+      className="inline-block max-w-[12rem] shrink-0 truncate rounded-md bg-[#d97757]/15 px-1.5 py-[3px] text-[10px] leading-none font-semibold tracking-wider whitespace-nowrap text-[#eba184] uppercase"
+    >
+      {text}
+    </span>
+  )
 }
 
 function Progress({ total, current }: { total: number; current: number }) {
@@ -220,9 +227,9 @@ export function QuestionSummary({ item }: { item: ToolItem }) {
       <div className="space-y-2.5">
         {questions.map((q) => (
           <div key={q.question} className="min-w-0">
-            <div className="flex items-center gap-2 text-xs text-neutral-400">
+            <div className="flex min-w-0 items-center gap-2 text-xs text-neutral-400">
               <HeaderChip text={q.header} />
-              <span className="truncate">{q.question}</span>
+              <span className="min-w-0 truncate" title={q.question}>{q.question}</span>
             </div>
             {answers[q.question] ? (
               <div className="mt-1 flex items-start gap-1.5 text-sm text-neutral-100">
