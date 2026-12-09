@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { DEFAULT_SETTINGS, mergeProjectDefaults, type EffortLevel, type PermissionMode, type Settings } from '@shared/models'
+import { pushRecent } from '../sidebar/projectPickerRows'
 
 type SettingsState = { settings: Settings; loaded: boolean; load(): Promise<void>; update(patch: Partial<Settings>): void }
 
@@ -29,4 +30,18 @@ export function rememberProjectDefault(projectPath: string, patch: { model?: str
       update({ projectDefaults: { ...all, [projectPath]: mergeProjectDefaults(all[projectPath], patch) } })
     })
     .catch((err) => console.error('[next-ide] failed to save project defaults', err))
+}
+
+/** A chat opened in this project: it moves to the top of the picker's Recentes. */
+export function noteRecentProject(projectPath: string): void {
+  if (typeof window === 'undefined' || !window.api) return
+  // Load first, same reason as rememberProjectDefault.
+  void useSettings
+    .getState()
+    .load()
+    .then(() => {
+      const { settings, update } = useSettings.getState()
+      update({ recentProjects: pushRecent(settings.recentProjects, projectPath) })
+    })
+    .catch((err) => console.error('[next-ide] failed to save recent projects', err))
 }

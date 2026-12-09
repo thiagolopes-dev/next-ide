@@ -8,6 +8,7 @@ import { FileTree } from './FileTree'
 import { Chevron } from './Chevron'
 import { ClaudeIcon, TerminalIcon } from './icons'
 import { useGitBranch } from './useGitBranch'
+import { Tooltip } from '../ui/Tooltip'
 
 export function ProjectRow({ project, onRemove }: { project: Project; onRemove: () => void }) {
   const branch = useGitBranch(project.path)
@@ -17,11 +18,7 @@ export function ProjectRow({ project, onRemove }: { project: Project; onRemove: 
   const open = (type: 'agent' | 'terminal') => useDock.getState().open({ type, projectPath: project.path })
   return (
     <>
-      <div
-        data-testid="project-row"
-        title={project.path}
-        className="group flex items-center gap-1.5 rounded-lg py-1 pr-1 pl-1 text-sm hover:bg-white/5"
-      >
+      <div data-testid="project-row" className="group flex items-center gap-1.5 rounded-lg py-1 pr-1 pl-1 text-sm hover:bg-white/5">
         <button
           aria-label={expanded ? `Recolher arquivos de ${project.name}` : `Expandir arquivos de ${project.name}`}
           className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-neutral-400 hover:bg-white/10 hover:text-neutral-100"
@@ -30,7 +27,21 @@ export function ProjectRow({ project, onRemove }: { project: Project; onRemove: 
           <Chevron open={expanded} />
         </button>
         <span className="min-w-0 flex-1 truncate">
-          {project.name}
+          {/* Long names are cut with "…": the tooltip shows the whole name, branch and path. */}
+          <Tooltip
+            edge="[data-testid=sidebar]"
+            content={
+              <div className="flex flex-col gap-0.5">
+                <span className="font-medium text-neutral-50">
+                  {project.name}
+                  {branch && <span className="ml-1 font-normal text-neutral-400">({branch})</span>}
+                </span>
+                <span className="text-[10.5px] break-all text-neutral-500">{project.path}</span>
+              </div>
+            }
+          >
+            <span data-testid="project-name">{project.name}</span>
+          </Tooltip>
           {branch && (
             <button
               aria-label={`Abrir Git de ${project.name}`}
@@ -63,18 +74,15 @@ export function ProjectRow({ project, onRemove }: { project: Project; onRemove: 
           aria-label={`Remover ${project.name}`}
           className="invisible rounded-lg px-1 text-neutral-500 group-hover:visible hover:text-red-400"
           onClick={() => {
-            if (window.confirm(`Tem certeza que deseja remover o diretório "${project.name}" do workspace?\n\nOs arquivos no disco não são apagados.`)) onRemove()
+            if (window.confirm(`Tem certeza que deseja remover o diretório "${project.name}" do workspace?\n\nOs arquivos no disco não são apagados.`))
+              onRemove()
           }}
         >
           ×
         </button>
       </div>
       {expanded &&
-        (query.trim() ? (
-          <FileSearchResults projectPath={project.path} query={query} />
-        ) : (
-          <FileTree projectPath={project.path} dir={project.path} depth={1} />
-        ))}
+        (query.trim() ? <FileSearchResults projectPath={project.path} query={query} /> : <FileTree projectPath={project.path} dir={project.path} depth={1} />)}
     </>
   )
 }

@@ -12,6 +12,7 @@ import { SidebarToggle } from './layout/SidebarToggle'
 import { clampSidebarWidth, DEFAULT_SIDEBAR } from './layout/sidebarWidth'
 import { QuickOpen } from './quickopen/QuickOpen'
 import { Sidebar } from './sidebar/Sidebar'
+import { RAIL_WIDTH, SidebarRail } from './sidebar/SidebarRail'
 
 export function App() {
   useDockShortcuts()
@@ -39,12 +40,18 @@ export function App() {
   return (
     <div
       className="app-surface grid h-full grid-rows-[minmax(0,1fr)] text-neutral-300"
-      // A `hidden` aside is display:none and leaves the grid, so collapsed is a single column for <main>.
-      style={{ gridTemplateColumns: collapsed ? '1fr' : `${width}px auto 1fr` }}
+      // Collapsed keeps a narrow icon rail (like Claude Desktop) instead of the full sidebar.
+      style={{ gridTemplateColumns: collapsed ? `${RAIL_WIDTH}px 1fr` : `${width}px auto 1fr` }}
     >
-      <aside className="overflow-hidden" data-testid="sidebar" hidden={collapsed} aria-hidden={collapsed}>
-        <Sidebar />
-      </aside>
+      {collapsed ? (
+        <aside className="overflow-hidden" data-testid="sidebar-rail" aria-label="Barra lateral recolhida">
+          <SidebarRail />
+        </aside>
+      ) : (
+        <aside className="overflow-hidden" data-testid="sidebar">
+          <Sidebar />
+        </aside>
+      )}
       {!collapsed && <SidebarResizer width={width} onResize={setWidth} onCommit={commit} />}
       <main className="flex min-h-0 min-w-0 flex-col">
         {/* With the sidebar gone the traffic lights and the toggle sit over the dock: give them a title strip. */}

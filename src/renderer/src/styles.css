@@ -161,3 +161,9 @@ body {
 .next-dock .dv-resize-container {
   border-radius: 12px;
 }
+/* dockview makes panel wrappers focusable (tabindex=-1) to track the active panel; clicking one drew
+   Chromium's blue focus ring around the whole conversation. Real controls keep their own focus styles. */
+.next-dock [tabindex='-1']:focus,
+.next-dock [tabindex='-1']:focus-visible {
+  outline: none;
+}

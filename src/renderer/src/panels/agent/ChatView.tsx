@@ -19,7 +19,7 @@ export function ChatView({ items, panelId, running }: { items: ChatItem[]; panel
     <div
       ref={ref}
       data-testid="chat-view"
-      className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-3"
+      className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-3 outline-none"
       onScroll={() => {
         const el = ref.current
         if (el) stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40

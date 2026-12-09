@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ImageAttachment, ModelOption } from '@shared/agent'
 import { agentMentionItems, applyMention, mentionItems as computeMentionItems, mentionQuery } from '../../agent/mentions'
 import type { ChatState } from '../../agent/chatReducer'
@@ -18,6 +18,7 @@ import { ModeIndicator } from './ModeIndicator'
 import { RemoteControlButton } from './RemoteControlButton'
 import { SlashMenu } from './SlashMenu'
 import { SpellBar, useSpelling } from './SpellBar'
+import { PlusIcon, ProjectPicker } from '../../sidebar/ProjectPicker'
 
 const IS_MAC = /Mac/.test(navigator.userAgent)
 const ICON_BUTTON =
@@ -58,6 +59,8 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
   /** Index of the attachment shown full-window, or null when the viewer is closed. */
   const [viewing, setViewing] = useState<number | null>(null)
   const [reading, setReading] = useState(0)
+  const [picking, setPicking] = useState(false)
+  const closePicker = useCallback(() => setPicking(false), [])
   const fileInput = useRef<HTMLInputElement>(null)
   const dictating = useDictation((s) => s.active === panelId)
   const dictationStopping = useDictation((s) => s.active === panelId && s.stopping)
@@ -91,11 +94,7 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
   const arg = query === null ? argQuery(text) : null
   const [models, setModels] = useState<ModelOption[] | null>(null)
   const menuItems =
-    query !== null
-      ? filterCommands(commands ?? mergeCommands([], chat.slashCommands), query)
-      : arg
-        ? argItems(arg.command, arg.query, models ?? [])
-        : []
+    query !== null ? filterCommands(commands ?? mergeCommands([], chat.slashCommands), query) : arg ? argItems(arg.command, arg.query, models ?? []) : []
   const mention = query === null && !arg ? mentionQuery(text, caret) : null
   const index = useFiles((s) => s.indexes[projectPath])
   const [agentNames, setAgentNames] = useState<string[] | undefined>(undefined)
@@ -244,7 +243,12 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
       setDragging(false)
       addAnyRef.current(Array.from(e.dataTransfer?.files ?? []))
     }
-    const listeners = [['dragenter', enter], ['dragover', over], ['dragleave', leave], ['drop', drop]] as const
+    const listeners = [
+      ['dragenter', enter],
+      ['dragover', over],
+      ['dragleave', leave],
+      ['drop', drop],
+    ] as const
     for (const [type, fn] of listeners) panel.addEventListener(type, fn, true)
     return () => {
       for (const [type, fn] of listeners) panel.removeEventListener(type, fn, true)
@@ -255,7 +259,10 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
     if (blocked) return
     // Enter while recording: stop, wait for the final transcript, then send what landed in the draft.
     if (useDictation.getState().active === panelId) {
-      void useDictation.getState().stop().then(() => submitRef.current())
+      void useDictation
+        .getState()
+        .stop()
+        .then(() => submitRef.current())
       return
     }
     // Read the store, not the render closure: after a dictation stop the draft changed since this render.
@@ -328,7 +335,10 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
       <SlashMenu items={menuItems} activeIndex={Math.min(menuIndex, Math.max(menuItems.length - 1, 0))} onPick={choose} />
       <MentionMenu items={mentionItems} activeIndex={activeIndex(mentionItems.length)} onPick={pickMention} />
       {notice && (
-        <div data-testid="composer-notice" className="mb-2 flex items-center gap-2 rounded-xl border border-amber-800 bg-amber-950/30 px-2 py-1 text-xs text-amber-200">
+        <div
+          data-testid="composer-notice"
+          className="mb-2 flex items-center gap-2 rounded-xl border border-amber-800 bg-amber-950/30 px-2 py-1 text-xs text-amber-200"
+        >
           <span className="flex-1">{notice.text}</span>
           {notice.command && (
             <button
@@ -374,190 +384,214 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
         </div>
       )}
       {viewing !== null && images[viewing] && <ImageViewer images={images} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />}
-      <div className="rounded-2xl bg-neutral-900 px-2 pt-1 pb-2 ring-1 ring-white/10 transition focus-within:ring-white/20">
-      <textarea
-        ref={textarea}
-        data-composer={panelId}
-        aria-label="Mensagem para o Claude"
-        placeholder={
-          dictating
-            ? 'Ouvindo… (clique 🎤 para parar)'
-            : suggestion
-              ? `${suggestion}  (Tab edita, Enter envia)`
-              : 'Pergunte ao Claude… (Enter envia, Shift+Enter quebra linha)'
-        }
-        readOnly={dictating}
-        rows={1}
-        className="w-full resize-none bg-transparent px-2 py-2 text-sm text-neutral-200 outline-none placeholder:text-neutral-500"
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value)
-          setCaret(e.target.selectionStart ?? e.target.value.length)
-          setDismissedAt(null)
-        }}
-        onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? 0)}
-        onPaste={(e) => {
-          const files = Array.from(e.clipboardData.files)
-          if (files.length) {
-            e.preventDefault()
-            addAny(files)
-          }
-        }}
-        onKeyDown={(e) => {
-          if (dictating) {
-            // Read-only while recording: Enter stops and sends, Esc just stops, everything else waits.
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault()
-              submit()
-            } else if (e.key === 'Escape') {
-              e.preventDefault()
-              void useDictation.getState().stop()
+      <div data-testid="composer-box" className="relative rounded-2xl bg-neutral-900 px-2 pt-1 pb-2 ring-1 ring-white/10 transition focus-within:ring-white/20">
+        {picking && <ProjectPicker currentPath={projectPath} onClose={closePicker} className="absolute bottom-full left-0 mb-2" />}
+        <div className="flex items-start gap-1">
+          <textarea
+            ref={textarea}
+            data-composer={panelId}
+            aria-label="Mensagem para o Claude"
+            placeholder={
+              dictating
+                ? 'Ouvindo… (clique 🎤 para parar)'
+                : suggestion
+                  ? `${suggestion}  (Tab edita, Enter envia)`
+                  : 'Pergunte ao Claude… (Enter envia, Shift+Enter quebra linha)'
             }
-            return
-          }
-          if (e.key === 'Tab' && e.shiftKey) {
-            e.preventDefault()
-            onCycleMode()
-            return
-          }
-          if (mentionItems.length > 0 && mention) {
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-              e.preventDefault()
-              setMenuIndex((i) => (i + (e.key === 'ArrowDown' ? 1 : mentionItems.length - 1)) % mentionItems.length)
-              return
-            }
-            if (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing)) {
-              e.preventDefault()
-              pickMention(mentionItems[activeIndex(mentionItems.length)]!)
-              return
-            }
-            if (e.key === 'Escape') {
-              e.preventDefault()
-              setDismissedAt(mention.start)
-              return
-            }
-          }
-          if (menuItems.length > 0) {
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-              e.preventDefault()
-              setMenuIndex((i) => (i + (e.key === 'ArrowDown' ? 1 : menuItems.length - 1)) % menuItems.length)
-              return
-            }
-            if (e.key === 'Tab') {
-              e.preventDefault()
-              pick(menuItems[Math.min(menuIndex, menuItems.length - 1)]!)
-              return
-            }
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-              const chosen = menuItems[Math.min(menuIndex, menuItems.length - 1)]!
-              if (`/${chosen.name}` !== text.trim()) {
+            readOnly={dictating}
+            rows={1}
+            className="min-w-0 flex-1 resize-none bg-transparent px-2 py-2 text-sm text-neutral-200 outline-none placeholder:text-neutral-500"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value)
+              setCaret(e.target.selectionStart ?? e.target.value.length)
+              setDismissedAt(null)
+            }}
+            onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? 0)}
+            onPaste={(e) => {
+              const files = Array.from(e.clipboardData.files)
+              if (files.length) {
                 e.preventDefault()
-                choose(chosen)
+                addAny(files)
+              }
+            }}
+            onKeyDown={(e) => {
+              if (dictating) {
+                // Read-only while recording: Enter stops and sends, Esc just stops, everything else waits.
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault()
+                  submit()
+                } else if (e.key === 'Escape') {
+                  e.preventDefault()
+                  void useDictation.getState().stop()
+                }
                 return
               }
-            }
-          }
-          if (e.key === 'Escape' && onEscape()) {
-            e.preventDefault()
-            return
-          }
-          if (isBackgroundKey({ key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey })) {
-            if (busy) {
+              if (e.key === 'Tab' && e.shiftKey) {
+                e.preventDefault()
+                onCycleMode()
+                return
+              }
+              if (mentionItems.length > 0 && mention) {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                  e.preventDefault()
+                  setMenuIndex((i) => (i + (e.key === 'ArrowDown' ? 1 : mentionItems.length - 1)) % mentionItems.length)
+                  return
+                }
+                if (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing)) {
+                  e.preventDefault()
+                  pickMention(mentionItems[activeIndex(mentionItems.length)]!)
+                  return
+                }
+                if (e.key === 'Escape') {
+                  e.preventDefault()
+                  setDismissedAt(mention.start)
+                  return
+                }
+              }
+              if (menuItems.length > 0) {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                  e.preventDefault()
+                  setMenuIndex((i) => (i + (e.key === 'ArrowDown' ? 1 : menuItems.length - 1)) % menuItems.length)
+                  return
+                }
+                if (e.key === 'Tab') {
+                  e.preventDefault()
+                  pick(menuItems[Math.min(menuIndex, menuItems.length - 1)]!)
+                  return
+                }
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  const chosen = menuItems[Math.min(menuIndex, menuItems.length - 1)]!
+                  if (`/${chosen.name}` !== text.trim()) {
+                    e.preventDefault()
+                    choose(chosen)
+                    return
+                  }
+                }
+              }
+              if (e.key === 'Escape' && onEscape()) {
+                e.preventDefault()
+                return
+              }
+              if (isBackgroundKey({ key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey })) {
+                if (busy) {
+                  e.preventDefault()
+                  onBackground()
+                }
+                return
+              }
+              if (e.key === 'Escape' && !busy && text === '') {
+                const now = Date.now()
+                if (isDoubleEscape(lastEsc.current, now)) {
+                  e.preventDefault()
+                  lastEsc.current = null
+                  onRewind()
+                  return
+                }
+                lastEsc.current = now
+              }
+              const action = composerKeyAction({
+                key: e.key,
+                shiftKey: e.shiftKey,
+                isComposing: e.nativeEvent.isComposing,
+                text,
+                busy,
+                hasHistory: history.current.length > 0,
+                ...(suggestion ? { suggestion } : {}),
+              })
+              if (!action) return
               e.preventDefault()
-              onBackground()
-            }
-            return
-          }
-          if (e.key === 'Escape' && !busy && text === '') {
-            const now = Date.now()
-            if (isDoubleEscape(lastEsc.current, now)) {
-              e.preventDefault()
-              lastEsc.current = null
-              onRewind()
-              return
-            }
-            lastEsc.current = now
-          }
-          const action = composerKeyAction({
-            key: e.key,
-            shiftKey: e.shiftKey,
-            isComposing: e.nativeEvent.isComposing,
-            text,
-            busy,
-            hasHistory: history.current.length > 0,
-            ...(suggestion ? { suggestion } : {}),
-          })
-          if (!action) return
-          e.preventDefault()
-          if (action === 'accept-suggestion' || action === 'send-suggestion') {
-            setText(suggestion ?? '')
-            if (action === 'send-suggestion') submit()
-            else requestAnimationFrame(() => textarea.current?.setSelectionRange(suggestion?.length ?? 0, suggestion?.length ?? 0))
-          } else if (action === 'send') submit()
-          else if (action === 'interrupt') interrupt()
-          else setText(history.current.at(-1) ?? '')
-        }}
-      />
-      <div className="flex items-center gap-1.5 px-1 text-xs text-neutral-500" data-testid="composer-toolbar">
-        <button
-          aria-label="Anexar arquivo"
-          title="Anexar arquivo (ou arraste para o chat)"
-          className={ICON_BUTTON}
-          onClick={() => fileInput.current?.click()}
-        >
-          <AttachIcon className="h-4 w-4" />
-        </button>
-        <button aria-label="Histórico de conversas" title="Histórico de conversas (/resume)" className={ICON_BUTTON} onClick={() => onLocalCommand('resume', '')}>
-          <HistoryIcon className="h-4 w-4" />
-        </button>
-        <input
-          ref={fileInput}
-          data-testid="image-input"
-          type="file"
-          multiple
-          hidden
-          onChange={(e) => {
-            addAny(Array.from(e.target.files ?? []))
-            e.target.value = ''
-          }}
-        />
-        {IS_MAC && (
+              if (action === 'accept-suggestion' || action === 'send-suggestion') {
+                setText(suggestion ?? '')
+                if (action === 'send-suggestion') submit()
+                else requestAnimationFrame(() => textarea.current?.setSelectionRange(suggestion?.length ?? 0, suggestion?.length ?? 0))
+              } else if (action === 'send') submit()
+              else if (action === 'interrupt') interrupt()
+              else setText(history.current.at(-1) ?? '')
+            }}
+          />
+          {/* Dictation sits at the top-right of the input, like Claude Desktop. */}
+          {IS_MAC && (
+            <button
+              aria-label={dictating ? 'Parar ditado' : 'Ditado'}
+              aria-pressed={dictating}
+              title={dictating ? 'Parar ditado' : 'Ditado por voz'}
+              className={
+                dictating
+                  ? 'relative mt-1 flex h-7 w-7 items-center justify-center rounded-lg bg-red-600 text-white shadow-[0_0_0_3px_rgba(220,38,38,0.25)] transition hover:bg-red-500 disabled:opacity-40'
+                  : `mt-1 ${ICON_BUTTON}`
+              }
+              disabled={dictationStopping}
+              onClick={toggleDictation}
+            >
+              {dictating && <span className="absolute inset-0 animate-ping rounded-lg bg-red-500/40" />}
+              {dictating ? <StopIcon className="relative h-3.5 w-3.5" /> : <MicIcon className="h-4 w-4" />}
+            </button>
+          )}
+        </div>
+        <div className="flex items-center gap-1.5 px-1 text-xs text-neutral-500" data-testid="composer-toolbar">
           <button
-            aria-label={dictating ? 'Parar ditado' : 'Ditado'}
-            aria-pressed={dictating}
-            title={dictating ? 'Parar ditado' : 'Ditado por voz'}
-            className={
-              dictating
-                ? 'relative flex h-7 w-7 items-center justify-center rounded-lg bg-red-600 text-white shadow-[0_0_0_3px_rgba(220,38,38,0.25)] transition hover:bg-red-500 disabled:opacity-40'
-                : ICON_BUTTON
-            }
-            disabled={dictationStopping}
-            onClick={toggleDictation}
+            aria-label="Nova conversa"
+            aria-expanded={picking}
+            title="Nova conversa (escolher projeto)"
+            data-testid="new-chat-button"
+            data-picker-toggle
+            className={ICON_BUTTON}
+            onClick={() => setPicking((v) => !v)}
           >
-            {dictating && <span className="absolute inset-0 animate-ping rounded-lg bg-red-500/40" />}
-            {dictating ? <StopIcon className="relative h-3.5 w-3.5" /> : <MicIcon className="h-4 w-4" />}
+            <PlusIcon className="h-4 w-4" />
           </button>
-        )}
-        <RemoteControlButton remote={chat.remote} onToggle={() => onLocalCommand('remote-control', chat.remote ? 'off' : 'on')} />
-        {dictationStatus && <span data-testid="dictation-status">{dictationStatus}</span>}
-        {reading > 0 && <span data-testid="image-reading-hint">carregando imagem…</span>}
-        <ModeIndicator mode={chat.permissionMode} onCycle={onCycleMode} />
-        <span className="flex-1" />
-        {busy ? (
-          <button aria-label="Parar" className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-700 text-neutral-100 hover:bg-neutral-600" onClick={interrupt}>
-            ■
-          </button>
-        ) : (
           <button
-            aria-label="Enviar"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-600 text-white hover:bg-orange-500 disabled:opacity-40"
-            disabled={blocked || !canSend({ text, images: images.length, reading })}
-            onClick={submit}
+            aria-label="Anexar arquivo"
+            title="Anexar arquivo (ou arraste para o chat)"
+            className={ICON_BUTTON}
+            onClick={() => fileInput.current?.click()}
           >
-            ↑
+            <AttachIcon className="h-4 w-4" />
           </button>
-        )}
-      </div>
+          <button
+            aria-label="Histórico de conversas"
+            title="Histórico de conversas (/resume)"
+            className={ICON_BUTTON}
+            onClick={() => onLocalCommand('resume', '')}
+          >
+            <HistoryIcon className="h-4 w-4" />
+          </button>
+          <input
+            ref={fileInput}
+            data-testid="image-input"
+            type="file"
+            multiple
+            hidden
+            onChange={(e) => {
+              addAny(Array.from(e.target.files ?? []))
+              e.target.value = ''
+            }}
+          />
+          <RemoteControlButton remote={chat.remote} onToggle={() => onLocalCommand('remote-control', chat.remote ? 'off' : 'on')} />
+          {dictationStatus && <span data-testid="dictation-status">{dictationStatus}</span>}
+          {reading > 0 && <span data-testid="image-reading-hint">carregando imagem…</span>}
+          <ModeIndicator mode={chat.permissionMode} onCycle={onCycleMode} />
+          <span className="flex-1" />
+          {busy ? (
+            <button
+              aria-label="Parar"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-700 text-neutral-100 hover:bg-neutral-600"
+              onClick={interrupt}
+            >
+              ■
+            </button>
+          ) : (
+            <button
+              aria-label="Enviar"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-600 text-white hover:bg-orange-500 disabled:opacity-40"
+              disabled={blocked || !canSend({ text, images: images.length, reading })}
+              onClick={submit}
+            >
+              ↑
+            </button>
+          )}
+        </div>
       </div>
     </div>
   )

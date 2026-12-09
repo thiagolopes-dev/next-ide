@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import type { FilePanelParams, PanelParams } from '@shared/models'
 import { useSessions } from '../stores/sessionsStore'
 import { useFiles } from '../stores/filesStore'
+import { noteRecentProject } from '../stores/settingsStore'
 import { CLOSE_CONFIRM_MESSAGE, needsCloseConfirm, UNSAVED_CONFIRM_MESSAGE } from './closeGuard'
 import { buildAddPanelOptions, newPanelId } from './panelOptions'
 import { replacementPatch } from './panelParams'
@@ -34,6 +35,7 @@ export const useDock = create<DockState>()((set, get) => ({
     if (!api) return null
     const id = newPanelId(params.type)
     api.addPanel(buildAddPanelOptions(params, id, { kind: 'activeGroup', groupId: api.activeGroup?.id }))
+    if (params.type === 'agent') noteRecentProject(params.projectPath)
     return id
   },
   openBeside: (referencePanelId, params) => {
