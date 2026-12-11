@@ -12,6 +12,14 @@ test('barra de tarefas mostra a tarefa em segundo plano e para ela', async () =>
   await page.getByRole('button', { name: 'Parar tarefa npm run build' }).click()
   await expect(bar).toContainText('parada')
   await expect(bar).toHaveCount(0, { timeout: 8000 })
+  // The finished background task stays in the chat as one quiet line, not as raw XML.
+  const note = page.getByTestId('task-note')
+  await expect(note).toContainText('Comando parado')
+  await expect(note).toContainText('npm run build')
+  await expect(note).toContainText('1,2s')
+  await note.locator('summary').click()
+  await expect(note).toContainText('fake_task_bg_')
+  await page.screenshot({ path: 'test-results/task-note.png' })
 
   // Ctrl+B with the agent idle does nothing (no notice, no error).
   await input.press('Control+b')

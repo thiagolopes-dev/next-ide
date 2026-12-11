@@ -1,4 +1,4 @@
-import type { AgentEvent, ErrorAction, ImageAttachment, PermissionDecision, RemoteControl, StatsEvent, TaskInfo } from '@shared/agent'
+import type { AgentEvent, ErrorAction, ImageAttachment, PermissionDecision, RemoteControl, StatsEvent, TaskInfo, TaskNote } from '@shared/agent'
 import type { EffortLevel, PermissionMode, SessionState } from '@shared/models'
 
 export type TextItem = { type: 'text'; key: string; text: string; final: boolean; parentToolUseId?: string }
@@ -19,6 +19,7 @@ export type ChatItem =
   | ToolItem
   | PermissionItem
   | { type: 'error'; id: string; message: string; action?: ErrorAction }
+  | { type: 'task-note'; note: TaskNote }
 
 export type ChatState = {
   items: ChatItem[]
@@ -81,6 +82,32 @@ const withoutSuggestion = (s: ChatState): ChatState => {
 const lastIndexWhere = (s: ChatState, match: (item: ChatItem) => boolean): number => {
   for (let i = s.items.length - 1; i >= 0; i--) if (match(s.items[i]!)) return i
   return -1
+}
+
+/** Adds the note, or updates the one already there for that task (task-done can arrive twice). */
+const upsertNote = (s: ChatState, note: TaskNote): ChatState => {
+  const i = lastIndexWhere(s, (it) => it.type === 'task-note' && it.note.taskId === note.taskId)
+  if (i < 0) return push(s, { type: 'task-note', note })
+  const prev = (s.items[i] as { note: TaskNote }).note
+  return replaceAt(s, i, { type: 'task-note', note: { ...prev, ...note } })
+}
+
+const noteKind = (t: TaskInfo): TaskNote['kind'] =>
+  t.taskType === 'local_bash' ? 'command' : t.taskType === 'local_agent' || t.subagentType ? 'agent' : 'task'
+
+/** The chat line for a background task that just finished (foreground ones already have their card). */
+function noteFor(t: TaskInfo, status: TaskNote['status'], summary: string): TaskNote {
+  const text = summary || t.summary
+  return {
+    taskId: t.id,
+    kind: noteKind(t),
+    description: t.description,
+    status,
+    ...(text ? { summary: text } : {}),
+    ...(t.totalTokens ? { totalTokens: t.totalTokens } : {}),
+    ...(t.toolUses !== undefined ? { toolUses: t.toolUses } : {}),
+    ...(t.durationMs ? { durationMs: t.durationMs } : {}),
+  }
 }
 
 export function reduceChat(s: ChatState, e: AgentEvent): ChatState {
@@ -207,11 +234,18 @@ export function reduceChat(s: ChatState, e: AgentEvent): ChatState {
         ),
       }
     }
-    case 'task-done':
-      if (!s.tasks.some((t) => t.id === e.id)) return s
+    case 'task-done': {
+      const task = s.tasks.find((t) => t.id === e.id)
+      if (!task) return s
       // task_updated settles a task with summary: '' (it never carries one); keep whatever
       // task-progress/task_notification already reported rather than blanking it out.
-      return { ...s, tasks: s.tasks.map((t) => (t.id === e.id ? { ...t, status: e.status, ...(e.summary ? { summary: e.summary } : {}) } : t)) }
+      const next = { ...s, tasks: s.tasks.map((t) => (t.id === e.id ? { ...t, status: e.status, ...(e.summary ? { summary: e.summary } : {}) } : t)) }
+      // Watchers (ambient) come and go on their own; announcing each one would be noise.
+      if (!task.background || task.ambient || e.status === 'running') return next
+      return upsertNote(next, noteFor(task, e.status, e.summary))
+    }
+    case 'task-note':
+      return upsertNote(s, e.note)
   }
 }
 

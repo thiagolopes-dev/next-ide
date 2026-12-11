@@ -24,6 +24,22 @@ export type TaskInfo = {
   summary?: string
 }
 
+/**
+ * A background agent or command finished. The chat shows it as one quiet line: live from the
+ * SDK's task events, and on resume from the `<task-notification>` the CLI stored as a user message.
+ */
+export type TaskNote = {
+  taskId: string
+  kind: 'agent' | 'command' | 'task'
+  description: string
+  status: Exclude<TaskStatus, 'running'>
+  summary?: string
+  totalTokens?: number
+  toolUses?: number
+  durationMs?: number
+  outputFile?: string
+}
+
 export type StatsEvent = {
   kind: 'stats'
   usage: Usage
@@ -80,6 +96,8 @@ export type AgentEvent =
   | { kind: 'task-started'; id: string; description: string; background: boolean; toolUseId?: string; taskType?: string; subagentType?: string; ambient?: boolean }
   | { kind: 'task-progress'; id: string; description?: string; lastToolName?: string; totalTokens: number; toolUses: number; durationMs: number }
   | { kind: 'task-done'; id: string; status: TaskStatus; summary: string }
+  /** A finished background task read back from the transcript (see TaskNote). */
+  | { kind: 'task-note'; note: TaskNote }
   /** Ctrl+B moved every foreground task of the running turn to the background. */
   | { kind: 'tasks-backgrounded' }
   /** The CLI itself moved one task to the background (task_updated patch.is_backgrounded), not via Ctrl+B. */

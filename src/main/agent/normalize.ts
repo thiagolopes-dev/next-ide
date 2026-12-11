@@ -1,5 +1,6 @@
-import type { AgentEvent, ContextUsage, ImageAttachment, ImageMediaType, RateWindow, SessionUsage, Usage } from '@shared/agent'
+import type { AgentEvent, ContextUsage, ImageAttachment, ImageMediaType, RateWindow, SessionUsage, TaskNote, Usage } from '@shared/agent'
 import type { PermissionMode } from '@shared/models'
+import { isTaskNotification, parseTaskNotifications } from './taskNotification'
 
 type Rec = Record<string, unknown>
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null
@@ -326,6 +327,22 @@ function userText(message: unknown): { text: string; images: ImageAttachment[] }
   return { text, images }
 }
 
+/** The task notifications a transcript user message carries, or null when it is anything else. */
+function taskNotes(message: unknown): TaskNote[] | null {
+  if (!isRec(message)) return null
+  const content = message.content
+  const text =
+    typeof content === 'string'
+      ? content
+      : Array.isArray(content)
+        ? content
+            .filter((b): b is Rec => isRec(b) && b.type === 'text')
+            .map((b) => str(b.text) ?? '')
+            .join('\n')
+        : ''
+  return isTaskNotification(text) ? parseTaskNotifications(text) : null
+}
+
 /** Rebuilds chat events from `getSessionMessages()` output (used by /resume and restored panels). */
 export function historyToEvents(messages: unknown[]): AgentEvent[] {
   const normalizer = new StreamNormalizer()
@@ -335,6 +352,11 @@ export function historyToEvents(messages: unknown[]): AgentEvent[] {
     if (m.type === 'assistant') {
       out.push(...normalizer.push({ type: 'assistant', message: m.message, parent_tool_use_id: m.parent_tool_use_id ?? null }))
     } else if (m.type === 'user') {
+      const notes = taskNotes(m.message)
+      if (notes) {
+        for (const note of notes) out.push({ kind: 'task-note', note })
+        continue
+      }
       const prompt = userText(m.message)
       if (prompt) out.push({ kind: 'user', id: str(m.uuid) ?? '', text: prompt.text, images: prompt.images })
       out.push(...normalizer.push({ type: 'user', message: m.message }))

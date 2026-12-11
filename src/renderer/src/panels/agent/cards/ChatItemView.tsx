@@ -6,6 +6,7 @@ import { ErrorCard } from './ErrorCard'
 import { ASK_USER_QUESTION, parseQuestions } from '../../../agent/questions'
 import { PermissionCard } from './PermissionCard'
 import { QuestionCard } from './QuestionCard'
+import { TaskNoteLine } from './TaskNoteLine'
 import { TextBlock } from './TextBlock'
 import { ThinkingBlock } from './ThinkingBlock'
 import { ToolCard } from './ToolCard'
@@ -22,6 +23,8 @@ export function itemKey(item: ChatItem): string {
       return `${item.type}:${item.key}`
     case 'permission':
       return `permission:${item.requestId}`
+    case 'task-note':
+      return `task-note:${item.note.taskId}`
   }
 }
 
@@ -51,6 +54,8 @@ function ChatItemViewImpl({ item, descendants, panelId }: Props) {
           {...(item.action === 'login' ? { action: { label: 'Entrar de novo', onAction: actions.login } } : {})}
         />
       )
+    case 'task-note':
+      return <TaskNoteLine note={item.note} />
     case 'permission':
       // Questions get their own card; one too malformed to show falls back to allow/deny.
       if (item.toolName === ASK_USER_QUESTION && parseQuestions(item.input)) return <QuestionCard item={item} panelId={panelId} />
