@@ -1,16 +1,8 @@
-## What's new in 0.1.13
-
-**New chat from anywhere**
-- **"+" in the message box**: opens a project picker like Claude Desktop's: search, your recent projects first, then every workspace. Pick one and a new Claude chat opens there. "New conversation in this project" sits on top.
-
-**Sidebar**
-- **Collapsed sidebar is now an icon rail**: instead of disappearing, it keeps a "+" for a new chat and one icon per open session, with the project's short name under it. Hover shows the project, the chat title and its state. The collapsed/expanded choice is remembered.
-- **Full project name on hover**: long project names cut with "…" show the whole name, branch and path in a tooltip.
+## What's new in 0.1.14
 
 **Chat**
-- **Dictation button** moved to the top-right of the message box.
-- **No blue outline** around the conversation after clicking it.
-- **Question badges** in answered questions no longer break into stacked letters.
+- **Background task notices look like part of the chat**: when a background agent or command finishes, the chat shows one quiet line, e.g. "✓ Agente concluiu · Builder check on design doc · 8,6s · 72,6k tokens", instead of the raw `<task-notification>` block that showed up after reopening a session. Green check when it finished, red ✕ when it failed, grey square when it was stopped. Click the line to see the summary, the output file and the task id.
+- The same line now also appears live, so a finished background task stays in the conversation instead of only flashing in the tasks bar.
 
 ## Install
 
