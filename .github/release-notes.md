@@ -1,8 +1,11 @@
-## What's new in 0.1.14
+## What's new in 0.1.15
 
 **Chat**
-- **Background task notices look like part of the chat**: when a background agent or command finishes, the chat shows one quiet line, e.g. "✓ Agente concluiu · Builder check on design doc · 8,6s · 72,6k tokens", instead of the raw `<task-notification>` block that showed up after reopening a session. Green check when it finished, red ✕ when it failed, grey square when it was stopped. Click the line to see the summary, the output file and the task id.
-- The same line now also appears live, so a finished background task stays in the conversation instead of only flashing in the tasks bar.
+- **New Claude models without reopening chats**: Claude Code updates itself in the background, but a chat keeps the version it started with, so newly released models did not show up in chats that were already open. The chat now tells you when a newer Claude Code is installed ("Claude atualizou para 2.1.357. Este chat ainda usa 2.1.352.") and **Reiniciar chat** moves it to the new version, keeping the conversation. The button waits while the agent is working or a background task is running.
+- The `/model` and `/` menus reload after that restart, so they always match the version the chat is running.
+
+**Under the hood**
+- Claude Agent SDK updated to 0.3.357.
 
 ## Install
 
