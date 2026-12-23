@@ -7,6 +7,7 @@ import type { EventChannel, EventMap } from '@shared/ipc-contract'
 import { clampBlur, clampTransparency, type Settings } from '@shared/models'
 import { projectPaths } from '@shared/workspaces'
 import { AgentManager } from './agent/AgentManager'
+import { binaryIdentity, createCliVersion, fakeCliVersion } from './agent/cliVersion'
 import { createClaudeAuth, spawnCli, type ClaudeAuth } from './auth/claudeAuth'
 import type { QueryFn } from './agent/AgentSession'
 import { fakeQuery, fakeSessions } from './agent/fakeQuery'
@@ -103,14 +104,14 @@ const agentReady: Promise<void> = (async () => {
 agentReady.catch((err) => console.error('[next-ide] failed to prepare Claude Agent SDK', err))
 
 // The agents' CLI login (claude.ai subscriptions hit a hard time limit and must sign in again).
+const runClaude = spawnCli(
+  () => claudePath ?? 'claude',
+  () => shellEnv(process.env),
+)
 const claudeAuth: ClaudeAuth = FAKE_AGENT
   ? { status: async () => ({ loggedIn: true }), login: async () => ({ ok: true, value: null }) }
-  : createClaudeAuth(
-      spawnCli(
-        () => claudePath ?? 'claude',
-        () => shellEnv(process.env),
-      ),
-    )
+  : createClaudeAuth(runClaude)
+const cliVersion = FAKE_AGENT ? async () => fakeCliVersion() : createCliVersion(runClaude, () => binaryIdentity(claudePath))
 
 const requireSdk = (): Sdk => {
   if (!sdk) throw new Error('O SDK do Claude ainda não carregou.')
@@ -177,6 +178,7 @@ const agents = new AgentManager({
     // this is unset, and a headless CLI rewrites 'cli' to 'sdk-cli', so name the app itself.
     env: { ...shellEnv(process.env), CLAUDE_CODE_ENTRYPOINT: 'next-ide' },
     ...(claudePath ? { claudePath } : {}),
+    cliVersion,
   }),
 })
 
@@ -281,6 +283,7 @@ registerHandlers(
     dictation,
     spell: { check: (words) => spell.check(words), learn: learnWord },
     auth: claudeAuth,
+    cliVersion,
   }),
 )
 

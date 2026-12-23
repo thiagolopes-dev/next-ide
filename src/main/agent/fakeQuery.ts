@@ -1,4 +1,5 @@
 import { AsyncQueue } from './AsyncQueue'
+import { fakeCliVersion } from './cliVersion'
 import type { QueryFn, QueryLike, UserMessageLike } from './AgentSession'
 import type { SessionStoreApi } from './sdk'
 import { demoTurn } from './demoTurns'
@@ -50,7 +51,7 @@ export const fakeQuery: QueryFn = ({ prompt, options }) => {
     cwd: options.cwd,
     permissionMode: options.permissionMode,
     slash_commands: ['compact', 'review'],
-    claude_code_version: '9.9.9-fake',
+    claude_code_version: fakeCliVersion() ?? '9.9.9-fake',
   })
   void (async () => {
     for await (const msg of prompt) {
@@ -192,6 +193,8 @@ export const fakeQuery: QueryFn = ({ prompt, options }) => {
     }
     out.end()
   })()
+  // Like a real process: its models are those of the version it started with.
+  const cliVersion = fakeCliVersion()
   const query: QueryLike = Object.assign(out, {
     interrupt: async () => undefined,
     setModel: async (next?: string) => {
@@ -206,6 +209,7 @@ export const fakeQuery: QueryFn = ({ prompt, options }) => {
     supportedModels: async () => [
       { value: 'fake-model', displayName: 'Fake Opus', description: '' },
       { value: 'fake-small', displayName: 'Fake Haiku', description: '' },
+      ...(cliVersion === '2.1.357' ? [{ value: 'fake-new', displayName: 'Fake Novo', description: '' }] : []),
     ],
     usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET: async () => ({
       session: { total_cost_usd: 0.01, total_duration_ms: 3_600_000, total_api_duration_ms: 1000, total_lines_added: 12, total_lines_removed: 3, model_usage: {} },

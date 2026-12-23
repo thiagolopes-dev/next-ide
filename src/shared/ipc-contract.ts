@@ -64,6 +64,8 @@ export type InvokeMap = {
   'agent:answerQuestion': { args: [panelId: string, requestId: string, answers: Record<string, string> | null]; result: void }
   'agent:commands': { args: [panelId: string]; result: CommandOption[] }
   'agent:models': { args: [panelId: string]; result: ModelOption[] }
+  /** Version of the installed `claude`, which updates itself while the app is open; null when unknown. */
+  'agent:cliVersion': { args: []; result: string | null }
   'agent:usage': { args: [panelId: string]; result: SessionUsage | null }
   'agent:btw': { args: [panelId: string, question: string]; result: SideAnswer }
   'agent:btwCancel': { args: [panelId: string]; result: void }
@@ -158,6 +160,7 @@ export const INVOKE_CHANNELS = [
   'agent:answerQuestion',
   'agent:commands',
   'agent:models',
+  'agent:cliVersion',
   'agent:usage',
   'agent:btw',
   'agent:btwCancel',

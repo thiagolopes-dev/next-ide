@@ -3,7 +3,7 @@ import { isEffortLevel, type AgentPanelParams } from '@shared/models'
 import { validRoots } from '../fs/validRoots'
 import { AgentSession, type QueryFn } from './AgentSession'
 
-export type AgentRuntime = { queryFn: QueryFn; claudePath?: string; env?: Record<string, string> }
+export type AgentRuntime = { queryFn: QueryFn; claudePath?: string; env?: Record<string, string>; cliVersion?: () => Promise<string | null> }
 
 export class AgentManager {
   private readonly sessions = new Map<string, AgentSession>()
@@ -36,6 +36,7 @@ export class AgentManager {
           emit: (event) => this.deps.emit(panelId, event),
           ...(runtime.claudePath ? { claudePath: runtime.claudePath } : {}),
           ...(runtime.env ? { env: runtime.env } : {}),
+          ...(runtime.cliVersion ? { cliVersion: runtime.cliVersion } : {}),
         },
       ),
     )

@@ -85,6 +85,8 @@ export type SessionDeps = {
   emit(event: AgentEvent): void
   claudePath?: string
   env?: Record<string, string>
+  /** Version of the installed CLI, i.e. the one a process started now runs. */
+  cliVersion?: () => Promise<string | null>
   newId?: () => string
 }
 
@@ -229,6 +231,13 @@ export class AgentSession {
     this.query = query
     this.emit({ kind: 'query-start' })
     void this.pump(query)
+    void this.reportVersion(query)
+  }
+
+  /** The CLI's own `init` only comes with the first message; an open, unused chat needs its version too. */
+  private async reportVersion(query: QueryLike): Promise<void> {
+    const version = await this.deps.cliVersion?.().catch(() => null)
+    if (version && this.query === query && !this.closed) this.emit({ kind: 'cli-version', version })
   }
 
   send(text: string, images: ImageAttachment[] = []): void {

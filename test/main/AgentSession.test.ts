@@ -80,6 +80,39 @@ function session(fn: QueryFn, over: Partial<ConstructorParameters<typeof AgentSe
   return { s, events }
 }
 
+describe('AgentSession (CLI version)', () => {
+  const start = (cliVersion: () => Promise<string | null>) => {
+    const f = fake2()
+    const events: AgentEvent[] = []
+    const s = new AgentSession({ cwd: '/p', permissionMode: 'default' }, { queryFn: f.fn, emit: (e) => events.push(e), cliVersion })
+    return { s, versions: () => events.flatMap((e) => (e.kind === 'cli-version' ? [e.version] : [])) }
+  }
+
+  it('reports the version its process started with, before any message', async () => {
+    const { s, versions } = start(async () => '2.1.352')
+    s.start()
+    await tick()
+    expect(versions()).toEqual(['2.1.352'])
+  })
+
+  it('says nothing when the version is unknown or the read fails', async () => {
+    const unknown = start(async () => null)
+    const failing = start(async () => Promise.reject(new Error('EAGAIN')))
+    unknown.s.start()
+    failing.s.start()
+    await tick()
+    expect([...unknown.versions(), ...failing.versions()]).toEqual([])
+  })
+
+  it('drops a version that arrives after the session closed', async () => {
+    const { s, versions } = start(async () => '2.1.352')
+    s.start()
+    s.close()
+    await tick()
+    expect(versions()).toEqual([])
+  })
+})
+
 describe('AgentSession', () => {
   it('starts lazily on first send and reuses the query', async () => {
     const f = fake()

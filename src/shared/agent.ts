@@ -75,6 +75,8 @@ export type AuthStatus = { loggedIn: boolean; expiresAt?: number; method?: strin
 export type AgentEvent =
   | { kind: 'status'; state: SessionState }
   | { kind: 'query-start' }
+  /** Claude Code version the session's process started with (known before the CLI's first `init`). */
+  | { kind: 'cli-version'; version: string }
   | { kind: 'init'; sessionId: string; model: string; cwd: string; permissionMode: PermissionMode; slashCommands: string[]; version?: string }
   | { kind: 'rate-limit'; window: 'five_hour' | 'seven_day'; usedPct: number; resetsAt?: number }
   | { kind: 'user'; id: string; text: string; images: ImageAttachment[] }

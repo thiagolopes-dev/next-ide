@@ -59,6 +59,7 @@ function deps(over: Partial<HandlerDeps> = {}): HandlerDeps & { ptyCalls: unknow
     },
     spell: { check: async () => ({}), learn: () => undefined },
     auth: { status: async () => ({ loggedIn: true }), login: async () => ({ ok: true, value: null }) },
+    cliVersion: async () => '2.1.357',
     dictationCalls,
     ptyCalls,
     agentEvents,
@@ -448,5 +449,13 @@ describe('buildHandlers (spell)', () => {
     await h['spell:learn']('papersystem')
     await h['spell:learn']('rm -rf')
     expect(learned).toEqual(['papersystem'])
+  })
+})
+
+describe('buildHandlers (CLI version)', () => {
+  it('reports the installed Claude Code version once the agent runtime is ready', async () => {
+    let ready = false
+    const h = buildHandlers(deps({ agentReady: async () => void (ready = true), cliVersion: async () => (ready ? '2.1.357' : null) }))
+    expect(await h['agent:cliVersion']()).toBe('2.1.357')
   })
 })

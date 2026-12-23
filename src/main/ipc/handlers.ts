@@ -43,6 +43,8 @@ export type HandlerDeps = {
   dictation: Pick<DictationManager, 'start' | 'stop'>
   spell: { check: (words: string[]) => Promise<Record<string, string[]>>; learn: (word: string) => void }
   auth: ClaudeAuth
+  /** Version of the installed `claude`; null when unknown. */
+  cliVersion: () => Promise<string | null>
 }
 
 const MAX_SPELL_WORDS = 300
@@ -198,6 +200,10 @@ export function buildHandlers(d: HandlerDeps): Handlers {
     'agent:models': async (panelId) => {
       await d.agentReady()
       return d.agents.get(panelId).models()
+    },
+    'agent:cliVersion': async () => {
+      await d.agentReady()
+      return d.cliVersion()
     },
     'agent:usage': async (panelId) => {
       await d.agentReady()

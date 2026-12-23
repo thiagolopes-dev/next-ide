@@ -224,3 +224,9 @@ describe('tasks', () => {
     expect(reduceChat(initialChat, { kind: 'task-backgrounded', id: 'nope' }).tasks).toEqual([])
   })
 })
+
+describe('cli-version', () => {
+  it('keeps the version of the process behind the chat', () => {
+    expect(reduceChat(initialChat, { kind: 'cli-version', version: '2.1.352' }).version).toBe('2.1.352')
+  })
+})

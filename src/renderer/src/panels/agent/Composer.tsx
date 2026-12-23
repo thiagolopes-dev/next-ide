@@ -132,6 +132,12 @@ export function Composer({ panelId, chat, projectPath, onSend, onLocalCommand, o
     el.style.height = `${Math.min(el.scrollHeight, 280)}px`
   }, [text])
 
+  // Commands and models come from the chat's process: a restart on another Claude Code version changes both.
+  useEffect(() => {
+    setCommands(null)
+    setModels(null)
+  }, [chat.version])
+
   useEffect(() => {
     if (query === null || commands) return
     window.api

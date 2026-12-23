@@ -2,6 +2,7 @@ import type { IDockviewPanelProps } from 'dockview-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AgentEvent, ImageAttachment } from '@shared/agent'
 import { isEffortLevel, type AgentPanelParams, type EffortLevel, type PermissionMode } from '@shared/models'
+import { restartBlocker } from '../../agent/cliUpdate'
 import { nextMode, parseMode } from '../../agent/permissions'
 import { relogin } from '../../agent/relogin'
 import { restartSession } from '../../agent/restartSession'
@@ -17,6 +18,7 @@ import { AgentPanelContext } from './agentPanelContext'
 import { BtwCard, type BtwState } from './BtwCard'
 import { ChatActionsContext, type ChatActions } from './chatActions'
 import { ChatView } from './ChatView'
+import { CliUpdateBar } from './CliUpdateBar'
 import { Composer } from './Composer'
 import { AgentsModal } from './AgentsModal'
 import { ContextModal } from './ContextModal'
@@ -184,6 +186,24 @@ export function AgentPanel({ api, params }: IDockviewPanelProps<AgentPanelParams
   // Read from the store, not the render closure: a click can land after the state changed.
   const liveChat = () => selectChat(panelId)(useAgents.getState())
   const liveSessionId = () => liveChat().sessionId ?? currentAgentParams(panelId)?.sessionId
+
+  /** Moves the chat to the installed Claude Code (it updated itself): new process, same conversation. */
+  const restartUpdated = () => {
+    const blocker = pendingRef.current ?? restartBlocker(liveChat())
+    if (blocker) return notify(blocker)
+    const hasTranscript = liveChat().items.some((it) => it.type === 'user')
+    const sessionId = hasTranscript ? liveSessionId() : undefined
+    const title = currentAgentParams(panelId)?.title
+    setPending('Reiniciando o chat…')
+    void (async () => {
+      const history = sessionId ? await window.api.invoke('agent:history', params.projectPath, sessionId) : []
+      // Never trade the conversation on screen for an empty one.
+      if (hasTranscript && history.length === 0) return notify('Não foi possível reler a conversa; o chat não foi reiniciado.')
+      await restart({ ...base(), ...(sessionId ? { sessionId } : {}), ...(title ? { title } : {}) }, history)
+    })()
+      .catch((err) => notify(`Não foi possível reiniciar o chat: ${errorText(err)}`))
+      .finally(() => setPending(null))
+  }
 
   const openRewind = () => {
     if (pendingRef.current) notify(pendingRef.current)
@@ -386,6 +406,7 @@ export function AgentPanel({ api, params }: IDockviewPanelProps<AgentPanelParams
       </AgentPanelContext.Provider>
       <DirsBar dirs={chat.dirs} onRemove={removeDir} />
       <TasksBar panelId={panelId} tasks={chat.tasks} />
+      <CliUpdateBar chat={chat} disabled={pending !== null} onRestart={restartUpdated} />
       {btw && <BtwCard btw={btw} onClose={closeBtw} />}
       <Composer
         panelId={panelId}
