@@ -1,11 +1,7 @@
-## What's new in 0.1.15
+## What's new in 0.1.16
 
 **Chat**
-- **New Claude models without reopening chats**: Claude Code updates itself in the background, but a chat keeps the version it started with, so newly released models did not show up in chats that were already open. The chat now tells you when a newer Claude Code is installed ("Claude atualizou para 2.1.357. Este chat ainda usa 2.1.352.") and **Reiniciar chat** moves it to the new version, keeping the conversation. The button waits while the agent is working or a background task is running.
-- The `/model` and `/` menus reload after that restart, so they always match the version the chat is running.
-
-**Under the hood**
-- Claude Agent SDK updated to 0.3.357.
+- **Status line shows the model version**: after picking a model with `/model opus`, the status line said only "Opus" until the next message. It now shows the full version right away ("Opus 5.6"), including in your own `statusLine` script. The version comes from your installed Claude Code, so it stays right when an alias moves to a newer model.
 
 ## Install
 
