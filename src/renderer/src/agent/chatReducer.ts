@@ -135,7 +135,7 @@ export function reduceChat(s: ChatState, e: AgentEvent): ChatState {
     case 'mode':
       return { ...s, permissionMode: e.permissionMode }
     case 'model':
-      return { ...s, model: e.model }
+      return { ...s, model: e.resolvedModel ?? e.model }
     case 'effort':
       return { ...s, effort: e.effort }
     case 'dirs':

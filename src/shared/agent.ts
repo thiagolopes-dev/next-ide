@@ -88,7 +88,8 @@ export type AgentEvent =
   | { kind: 'permission-request'; requestId: string; toolName: string; input: unknown; title?: string; canAlwaysAllow: boolean }
   | { kind: 'permission-resolved'; requestId: string; decision: PermissionDecision | 'cancelled' }
   | { kind: 'mode'; permissionMode: PermissionMode }
-  | { kind: 'model'; model: string }
+  /** `model` is what was picked (may be an alias like 'opus'); `resolvedModel` the full id it stands for now. */
+  | { kind: 'model'; model: string; resolvedModel?: string }
   | { kind: 'effort'; effort: EffortLevel | null }
   | { kind: 'dirs'; dirs: string[] }
   /** Predicted next user prompt (SDK `prompt_suggestion`), sent after a turn's result. */
@@ -142,7 +143,7 @@ export type McpServer = { name: string; status: 'connected' | 'failed' | 'needs-
 export type AgentInfo = { name: string; description: string; model?: string }
 
 export type CommandOption = { name: string; description: string; argumentHint: string }
-export type ModelOption = { value: string; displayName: string; description: string }
+export type ModelOption = { value: string; resolvedModel?: string; displayName: string; description: string }
 export type SessionSummary = { sessionId: string; title: string; lastModified: number }
 
 /** Claude Code's statusLine JSON input, as far as next-ide can provide it. */

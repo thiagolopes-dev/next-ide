@@ -209,6 +209,7 @@ export const fakeQuery: QueryFn = ({ prompt, options }) => {
     supportedModels: async () => [
       { value: 'fake-model', displayName: 'Fake Opus', description: '' },
       { value: 'fake-small', displayName: 'Fake Haiku', description: '' },
+      { value: 'apelido', resolvedModel: 'claude-fake-9-1', displayName: 'Fake 9.1', description: '' },
       ...(cliVersion === '2.1.357' ? [{ value: 'fake-new', displayName: 'Fake Novo', description: '' }] : []),
     ],
     usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET: async () => ({

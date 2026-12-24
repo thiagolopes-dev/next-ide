@@ -264,7 +264,16 @@ export class AgentSession {
     if (this.query) await this.query.setModel(model)
     if (this.closed) return
     this.model = model
-    this.emit({ kind: 'model', model })
+    const resolvedModel = await this.resolveModel(model)
+    // Closed, or another model picked meanwhile: that change reports itself.
+    if (this.closed || this.model !== model) return
+    this.emit({ kind: 'model', model, ...(resolvedModel ? { resolvedModel } : {}) })
+  }
+
+  /** 'opus' says nothing about the version; the CLI only reports the full id with the next message. */
+  private async resolveModel(model: string): Promise<string | undefined> {
+    const models = await this.query?.supportedModels().catch(() => [])
+    return models?.find((m) => m.value === model)?.resolvedModel
   }
 
   /** Applies to the running query first; state and the event change only if the SDK accepted it. */

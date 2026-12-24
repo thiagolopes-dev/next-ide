@@ -208,6 +208,30 @@ describe('AgentSession', () => {
     expect(events).toContainEqual({ kind: 'mode', permissionMode: 'plan' })
   })
 
+  it('reports the full model id behind an alias, but keeps running with the alias', async () => {
+    const f = fake()
+    f.q.supportedModels = async () => [{ value: 'opus', resolvedModel: 'claude-opus-5-6', displayName: 'Opus 5.6', description: '' }]
+    const { s, events } = session(f.fn)
+    s.send('oi')
+    await s.setModel('opus')
+    expect(events).toContainEqual({ kind: 'model', model: 'opus', resolvedModel: 'claude-opus-5-6' })
+    f.out.end()
+    await tick()
+    s.send('de novo')
+    expect(f.calls[1]!.options.model).toBe('opus')
+  })
+
+  it('still changes the model when the model list is unavailable', async () => {
+    const f = fake()
+    f.q.supportedModels = async () => {
+      throw new Error('sem lista')
+    }
+    const { s, events } = session(f.fn)
+    s.send('oi')
+    await s.setModel('opus')
+    expect(events).toContainEqual({ kind: 'model', model: 'opus' })
+  })
+
   it('lists commands and models, starting the query if needed', async () => {
     const f = fake()
     const { s } = session(f.fn)

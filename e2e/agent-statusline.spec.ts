@@ -32,6 +32,13 @@ test('statusline: script do usuário recebe o JSON completo e vira a barra intei
   await expect(bar).not.toContainText('fake-model')
 
   await expect.poll(() => existsSync(dump)).toBe(true)
+  // Right after /model, before any new message: the version behind the alias, not the alias.
+  await input.fill('/model apelido')
+  await input.press('Enter')
+  await expect
+    .poll(() => JSON.parse(readFileSync(dump, 'utf8') || '{}').model)
+    .toEqual({ id: 'claude-fake-9-1', display_name: 'Fake 9.1' })
+
   expect(JSON.parse(readFileSync(dump, 'utf8'))).toMatchObject({
     version: '9.9.9-fake',
     effort: { level: 'high' },

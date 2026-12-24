@@ -13,6 +13,10 @@ describe('reduceChat', () => {
     expect(s).toMatchObject({ state: 'running', sessionId: 's1', model: 'sonnet', permissionMode: 'plan', slashCommands: ['compact'] })
   })
 
+  it('shows the full model id when the change reports one', () => {
+    expect(reduceAll([{ kind: 'model', model: 'opus', resolvedModel: 'claude-opus-5-6' }]).model).toBe('claude-opus-5-6')
+  })
+
   it('keeps the latest prompt suggestion until the next prompt or query', () => {
     const s = reduceAll([{ kind: 'suggestion', text: 'a' }, { kind: 'suggestion', text: 'b' }])
     expect(s.suggestion).toBe('b')
